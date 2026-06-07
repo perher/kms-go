@@ -22,11 +22,11 @@ import (
 	"time"
 
 	"github.com/go-jose/go-jose/v3"
-	hybrid "github.com/google/tink/go/hybrid/subtle"
-	"github.com/google/tink/go/keyset"
-	tinkpb "github.com/google/tink/go/proto/tink_go_proto"
-	"github.com/google/tink/go/subtle"
 	"github.com/stretchr/testify/require"
+	hybrid "github.com/tink-crypto/tink-go/v2/hybrid/subtle"
+	"github.com/tink-crypto/tink-go/v2/keyset"
+	tinkpb "github.com/tink-crypto/tink-go/v2/proto/tink_go_proto"
+	"github.com/tink-crypto/tink-go/v2/subtle"
 
 	mockstorage "github.com/trustbloc/kms-go/internal/mock/storage"
 

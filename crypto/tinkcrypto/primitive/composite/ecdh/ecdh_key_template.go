@@ -8,9 +8,9 @@ package ecdh
 
 import (
 	"github.com/golang/protobuf/proto" //nolint:gomodguard_v2,staticcheck // migration to google.golang.org/protobuf needs an audit of Marshal nil handling
-	"github.com/google/tink/go/aead"
-	commonpb "github.com/google/tink/go/proto/common_go_proto"
-	tinkpb "github.com/google/tink/go/proto/tink_go_proto"
+	"github.com/tink-crypto/tink-go/v2/aead"
+	commonpb "github.com/tink-crypto/tink-go/v2/proto/common_go_proto"
+	tinkpb "github.com/tink-crypto/tink-go/v2/proto/tink_go_proto"
 
 	cbcaead "github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/aead"
 	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/aead/subtle"

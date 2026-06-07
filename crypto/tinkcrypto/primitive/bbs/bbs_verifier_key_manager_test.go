@@ -12,9 +12,9 @@ import (
 	"testing"
 
 	"github.com/golang/protobuf/proto" //nolint:gomodguard_v2,staticcheck // migration to google.golang.org/protobuf needs an audit of Marshal nil handling
-	commonpb "github.com/google/tink/go/proto/common_go_proto"
-	"github.com/google/tink/go/subtle"
 	"github.com/stretchr/testify/require"
+	commonpb "github.com/tink-crypto/tink-go/v2/proto/common_go_proto"
+	"github.com/tink-crypto/tink-go/v2/subtle"
 
 	bbspb "github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/proto/bbs_go_proto"
 )

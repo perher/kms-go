@@ -20,7 +20,7 @@ import (
 	"slices"
 
 	josecipher "github.com/go-jose/go-jose/v3/cipher"
-	hybrid "github.com/google/tink/go/hybrid/subtle"
+	hybrid "github.com/tink-crypto/tink-go/v2/hybrid/subtle"
 	"golang.org/x/crypto/chacha20poly1305"
 
 	"github.com/trustbloc/kms-go/util/cryptoutil"
