@@ -11,7 +11,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/go-jose/go-jose/v3"
+	"github.com/go-jose/go-jose/v4"
 	"github.com/stretchr/testify/require"
 	"github.com/trustbloc/kms-go/doc/jose/jwk"
 	mockcrypto "github.com/trustbloc/kms-go/mock/crypto"

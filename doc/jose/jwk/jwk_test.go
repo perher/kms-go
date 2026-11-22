@@ -15,8 +15,8 @@ import (
 	"testing"
 
 	"github.com/btcsuite/btcd/btcec/v2"
-	"github.com/go-jose/go-jose/v3"
-	"github.com/go-jose/go-jose/v3/json"
+	"github.com/go-jose/go-jose/v4"
+	"github.com/go-jose/go-jose/v4/json"
 	"github.com/stretchr/testify/require"
 	"github.com/trustbloc/bbs-signature-go/bbs12381g2pub"
 
@@ -48,7 +48,7 @@ func TestDecodePublicKey(t *testing.T) {
     						"y": "rIJO8RmkExUecJ5i15L9OC7rl7pwmYFR8QQgdM1ERWI",
    						 	"alg": "ES256"
 						}`,
-				err: "unsupported elliptic curve 'sec12341'",
+				err: "unsupported key type, format, curve, or RSA modulus size",
 			},
 			{
 				name: "attempt public key bytes from invalid JSON bytes",

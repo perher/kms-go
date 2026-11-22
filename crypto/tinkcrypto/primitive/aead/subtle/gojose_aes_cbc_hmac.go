@@ -11,7 +11,7 @@ import (
 	"errors"
 	"fmt"
 
-	josecipher "github.com/go-jose/go-jose/v3/cipher"
+	josecipher "github.com/go-jose/go-jose/v4/cipher"
 	"github.com/tink-crypto/tink-go/v2/subtle/random"
 )
 
