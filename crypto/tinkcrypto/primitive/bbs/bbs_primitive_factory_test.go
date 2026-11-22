@@ -12,7 +12,6 @@ import (
 
 	"github.com/stretchr/testify/require"
 	"github.com/tink-crypto/tink-go/v2/core/cryptofmt"
-	"github.com/tink-crypto/tink-go/v2/core/primitiveset"
 	"github.com/tink-crypto/tink-go/v2/keyset"
 	commonpb "github.com/tink-crypto/tink-go/v2/proto/common_go_proto"
 	tinkpb "github.com/tink-crypto/tink-go/v2/proto/tink_go_proto"
@@ -26,6 +25,7 @@ import (
 
 	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/bbs/api"
 	bbspb "github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/proto/bbs_go_proto"
+	"github.com/trustbloc/kms-go/internal/primitiveset"
 )
 
 //nolint:gocognit // test with many sub-cases
@@ -167,7 +167,7 @@ func TestSignerVerifierFactory(t *testing.T) {
 					// now try to directly call newWrappedSigner with a bad primitive set.
 					var badPS *primitiveset.PrimitiveSet
 
-					badPS, err = tmpKHPriv.PrimitivesWithKeyManager(nil)
+					badPS, err = primitiveset.PrimitivesWithKeyManager(tmpKHPriv, nil)
 					require.NoError(t, err)
 
 					// create an ECDSA tink key
@@ -192,7 +192,7 @@ func TestSignerVerifierFactory(t *testing.T) {
 						prefix       string
 					)
 
-					ecPrimitives, err = tmpKHPriv.Primitives()
+					ecPrimitives, err = primitiveset.Primitives(tmpKHPriv)
 					require.NoError(t, err)
 
 					prefix, err = cryptofmt.OutputPrefix(ecPrivKey)
@@ -286,7 +286,7 @@ func TestSignerVerifierFactory(t *testing.T) {
 				// now try to directly call newWrappedSigner with a bad primitive set.
 				var badPS *primitiveset.PrimitiveSet
 
-				badPS, err = tmpKHPriv.PrimitivesWithKeyManager(nil)
+				badPS, err = primitiveset.PrimitivesWithKeyManager(tmpKHPriv, nil)
 				require.NoError(t, err)
 
 				_, err = newWrappedSigner(badPS)
@@ -298,7 +298,7 @@ func TestSignerVerifierFactory(t *testing.T) {
 						prefix       string
 					)
 
-					ecPrimitives, err = tmpKHPriv.Primitives()
+					ecPrimitives, err = primitiveset.Primitives(tmpKHPriv)
 					require.NoError(t, err)
 
 					prefix, err = cryptofmt.OutputPrefix(ecPrivKey)
@@ -475,7 +475,7 @@ func TestSignerVerifierFactory(t *testing.T) {
 
 					var badPS *primitiveset.PrimitiveSet
 
-					badPS, err = invalidKHPub.PrimitivesWithKeyManager(nil)
+					badPS, err = primitiveset.PrimitivesWithKeyManager(invalidKHPub, nil)
 					require.NoError(t, err)
 
 					invalidVerifier, ok := tmpVerifier.(*wrappedVerifier)

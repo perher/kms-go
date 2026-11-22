@@ -347,7 +347,7 @@ func TestNegativeCases(t *testing.T) {
 		require.NoError(t, err)
 
 		_, err = ExtractPrimaryPublicKey(badKH)
-		require.EqualError(t, err, "extractPrimaryPublicKey: failed to get public key content: exporting "+
+		require.EqualError(t, err, "extractPrimaryPublicKey: failed to get public key content: keyset.Handle: exporting "+
 			"unencrypted secret key material is forbidden")
 	})
 

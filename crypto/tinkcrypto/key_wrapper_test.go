@@ -299,7 +299,7 @@ func Test_ksToPublicECDSAKey_Failure(t *testing.T) {
 
 	_, err = ksToPublicECDSAKey(symKey, nil)
 	require.EqualError(t, err, "ksToPublicECDSAKey: failed to extract public key from keyset handle: "+
-		"extractPrimaryPublicKey: failed to get public key content: exporting unencrypted secret key material "+
+		"extractPrimaryPublicKey: failed to get public key content: keyset.Handle: exporting unencrypted secret key material "+
 		"is forbidden")
 
 	recipientKey, err := keyset.NewHandle(ecdh.NISTP256ECDHKWKeyTemplate())

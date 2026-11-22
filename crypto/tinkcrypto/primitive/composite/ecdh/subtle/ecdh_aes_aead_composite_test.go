@@ -22,6 +22,7 @@ import (
 	"github.com/tink-crypto/tink-go/v2/tink"
 
 	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/composite"
+	"github.com/trustbloc/kms-go/internal/primitiveset"
 )
 
 func TestEncryptDecrypt(t *testing.T) {
@@ -161,7 +162,7 @@ func getAEADPrimitive(t *testing.T, kt *tinkpb.KeyTemplate) tink.AEAD {
 	kh, err := keyset.NewHandle(kt)
 	require.NoError(t, err)
 
-	ps, err := kh.Primitives()
+	ps, err := primitiveset.Primitives(kh)
 	require.NoError(t, err)
 
 	p, ok := (ps.Primary.Primitive).(tink.AEAD)

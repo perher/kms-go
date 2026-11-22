@@ -11,11 +11,12 @@ import (
 	"fmt"
 
 	"github.com/tink-crypto/tink-go/v2/core/cryptofmt"
-	"github.com/tink-crypto/tink-go/v2/core/primitiveset"
 	"github.com/tink-crypto/tink-go/v2/core/registry"
 	"github.com/tink-crypto/tink-go/v2/keyset"
 	tinkpb "github.com/tink-crypto/tink-go/v2/proto/tink_go_proto"
 	"github.com/tink-crypto/tink-go/v2/tink"
+
+	"github.com/trustbloc/kms-go/internal/primitiveset"
 )
 
 // NewVerifier returns a Verifier primitive from the given keyset handle.
@@ -27,7 +28,7 @@ func NewVerifier(h *keyset.Handle) (tink.Verifier, error) {
 //
 // Deprecated: register the KeyManager and use New above.
 func NewVerifierWithKeyManager(h *keyset.Handle, km registry.KeyManager) (tink.Verifier, error) {
-	ps, err := h.PrimitivesWithKeyManager(km)
+	ps, err := primitiveset.PrimitivesWithKeyManager(h, km)
 	if err != nil {
 		return nil, fmt.Errorf("verifier_factory: cannot obtain primitive set: %w", err)
 	}

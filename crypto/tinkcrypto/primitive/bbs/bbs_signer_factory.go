@@ -11,12 +11,12 @@ import (
 	"fmt"
 
 	"github.com/tink-crypto/tink-go/v2/core/cryptofmt"
-	"github.com/tink-crypto/tink-go/v2/core/primitiveset"
 	"github.com/tink-crypto/tink-go/v2/core/registry"
 	"github.com/tink-crypto/tink-go/v2/keyset"
 	tinkpb "github.com/tink-crypto/tink-go/v2/proto/tink_go_proto"
 
 	bbsapi "github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/bbs/api"
+	"github.com/trustbloc/kms-go/internal/primitiveset"
 )
 
 // NewSigner returns a BBS Signer primitive from the given keyset handle.
@@ -26,7 +26,7 @@ func NewSigner(h *keyset.Handle) (bbsapi.Signer, error) {
 
 // NewSignerWithKeyManager returns a BBS Signer primitive from the given keyset handle and custom key manager.
 func NewSignerWithKeyManager(h *keyset.Handle, km registry.KeyManager) (bbsapi.Signer, error) {
-	ps, err := h.PrimitivesWithKeyManager(km)
+	ps, err := primitiveset.PrimitivesWithKeyManager(h, km)
 	if err != nil {
 		return nil, fmt.Errorf("bbs_sign_factory: cannot obtain primitive set: %w", err)
 	}

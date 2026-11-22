@@ -10,11 +10,11 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/tink-crypto/tink-go/v2/core/primitiveset"
 	"github.com/tink-crypto/tink-go/v2/core/registry"
 	"github.com/tink-crypto/tink-go/v2/keyset"
 
 	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/composite/api"
+	"github.com/trustbloc/kms-go/internal/primitiveset"
 )
 
 // NewECDHEncrypt returns an CompositeEncrypt primitive from the given keyset handle.
@@ -25,7 +25,7 @@ func NewECDHEncrypt(h *keyset.Handle) (api.CompositeEncrypt, error) {
 // NewECDHEncryptWithKeyManager returns an CompositeEncrypt primitive from the given h keyset handle and
 // custom km key manager.
 func NewECDHEncryptWithKeyManager(h *keyset.Handle, km registry.KeyManager) (api.CompositeEncrypt, error) {
-	ps, err := h.PrimitivesWithKeyManager(km)
+	ps, err := primitiveset.PrimitivesWithKeyManager(h, km)
 	if err != nil {
 		return nil, fmt.Errorf("ecdh_factory: cannot obtain primitive set: %w", err)
 	}

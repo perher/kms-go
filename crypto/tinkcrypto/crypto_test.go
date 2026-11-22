@@ -287,7 +287,7 @@ func TestCrypto_ComputeMAC(t *testing.T) {
 		c := Crypto{}
 		msg := []byte(testMessage)
 		macBytes, err := c.ComputeMAC(msg, kh)
-		require.EqualError(t, err, "mac_factory: not a MAC primitive")
+		require.EqualError(t, err, "factoryutil: primitive is not a tink.MAC")
 		require.Empty(t, macBytes)
 	})
 }
@@ -319,7 +319,7 @@ func TestCrypto_VerifyMAC(t *testing.T) {
 
 		c := Crypto{}
 		err = c.VerifyMAC(nil, nil, kh)
-		require.EqualError(t, err, "mac_factory: not a MAC primitive")
+		require.EqualError(t, err, "factoryutil: primitive is not a tink.MAC")
 	})
 }
 

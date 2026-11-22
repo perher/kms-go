@@ -16,12 +16,12 @@ import (
 
 	"github.com/tink-crypto/tink-go/v2/aead"
 	aeadsubtle "github.com/tink-crypto/tink-go/v2/aead/subtle"
-	"github.com/tink-crypto/tink-go/v2/core/primitiveset"
 	"github.com/tink-crypto/tink-go/v2/keyset"
 	"github.com/tink-crypto/tink-go/v2/mac"
 	"github.com/tink-crypto/tink-go/v2/signature"
 	"golang.org/x/crypto/chacha20poly1305"
 
+	"github.com/trustbloc/kms-go/internal/primitiveset"
 	"github.com/trustbloc/kms-go/spi/crypto"
 
 	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/aead/subtle"
@@ -44,6 +44,7 @@ const (
 
 	nistPECDHKWPrivateKeyTypeURL  = "type.hyperledger.org/hyperledger.aries.crypto.tink.NistPEcdhKwPrivateKey"
 	x25519ECDHKWPrivateKeyTypeURL = "type.hyperledger.org/hyperledger.aries.crypto.tink.X25519EcdhKwPrivateKey"
+	xChaCha20Poly1305TypeURL      = "type.googleapis.com/google.crypto.tink.XChaCha20Poly1305Key"
 )
 
 var errBadKeyHandleFormat = errors.New("bad key handle format")
@@ -71,7 +72,7 @@ func (t *Crypto) Encrypt(msg, aad []byte, kh any) ([]byte, []byte, error) {
 		return nil, nil, errBadKeyHandleFormat
 	}
 
-	ps, err := keyHandle.Primitives()
+	ps, err := primitiveset.Primitives(keyHandle)
 	if err != nil {
 		return nil, nil, fmt.Errorf("get primitives: %w", err)
 	}
@@ -96,22 +97,16 @@ func (t *Crypto) Encrypt(msg, aad []byte, kh any) ([]byte, []byte, error) {
 }
 
 func nonceSize(ps *primitiveset.PrimitiveSet) int {
-	var ivSize int
-	// AESGCM and XChacha20Poly1305 nonce sizes supported only for now
-	switch ps.Primary.Primitive.(type) {
-	case *aeadsubtle.XChaCha20Poly1305:
-		ivSize = chacha20poly1305.NonceSizeX
-	case *aeadsubtle.AESGCM:
-		ivSize = aeadsubtle.AESGCMIVSize
-	case *aeadsubtle.EncryptThenAuthenticate:
-		// AESCBC+HMACSHA Tink keys use Tink's EncryptThenAuthenticate AEAD primitive as per the CBC hmac key manager's
-		// Primitive() call.
-		ivSize = subtle.AES128Size
-	default:
-		ivSize = aeadsubtle.AESGCMIVSize
+	if ps.Primary.TypeURL == xChaCha20Poly1305TypeURL {
+		return chacha20poly1305.NonceSizeX
 	}
 
-	return ivSize
+	if _, ok := ps.Primary.Primitive.(*aeadsubtle.EncryptThenAuthenticate); ok {
+		return subtle.AES128Size
+	}
+
+	// AESGCM and any other AEAD.
+	return aeadsubtle.AESGCMIVSize
 }
 
 // Decrypt will decrypt cipher using the implementation's corresponding encryption key referenced by kh of
@@ -122,7 +117,7 @@ func (t *Crypto) Decrypt(cipher, aad, nonce []byte, kh any) ([]byte, error) {
 		return nil, errBadKeyHandleFormat
 	}
 
-	ps, err := keyHandle.Primitives()
+	ps, err := primitiveset.Primitives(keyHandle)
 	if err != nil {
 		return nil, fmt.Errorf("get primitives: %w", err)
 	}

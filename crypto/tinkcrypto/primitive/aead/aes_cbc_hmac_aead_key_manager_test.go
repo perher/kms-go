@@ -194,7 +194,7 @@ func TestPrimitiveWithCorruptedKey(t *testing.T) {
 	require.NoError(t, err)
 
 	_, err = keyManager.Primitive(mKey)
-	require.EqualErrorf(t, err, "aes_cbc_hmac_aead_key_manager: cannot create hmac primitive, error: hmac: "+
+	require.EqualErrorf(t, err, "aes_cbc_hmac_aead_key_manager: cannot create hmac primitive, error: "+
 		"invalid hash algorithm",
 		"Primitive() got: success, want: error due to corrupted key with invalid hmac type")
 
@@ -204,7 +204,7 @@ func TestPrimitiveWithCorruptedKey(t *testing.T) {
 	require.NoError(t, err)
 
 	_, err = keyManager.Primitive(mKey)
-	require.EqualErrorf(t, err, "aes_cbc_hmac_aead_key_manager: cannot create hmac primitive, error: hmac: "+
+	require.EqualErrorf(t, err, "aes_cbc_hmac_aead_key_manager: cannot create hmac primitive, error: "+
 		"tag size too small",
 		"Primitive() got: success, want: error due to corrupted key with small tag size")
 
