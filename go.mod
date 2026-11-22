@@ -29,3 +29,5 @@ require (
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	golang.org/x/sys v0.50.0 // indirect
 )
+
+replace github.com/trustbloc/bbs-signature-go => github.com/perher/bbs-signature-go v1.1.0
