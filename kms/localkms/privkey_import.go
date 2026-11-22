@@ -13,13 +13,13 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/golang/protobuf/proto" //nolint:gomodguard_v2,staticcheck // migration to google.golang.org/protobuf needs an audit of Marshal nil handling
 	"github.com/tink-crypto/tink-go/v2/keyset"
 	commonpb "github.com/tink-crypto/tink-go/v2/proto/common_go_proto"
 	ecdsapb "github.com/tink-crypto/tink-go/v2/proto/ecdsa_go_proto"
 	ed25519pb "github.com/tink-crypto/tink-go/v2/proto/ed25519_go_proto"
 	tinkpb "github.com/tink-crypto/tink-go/v2/proto/tink_go_proto"
 	"github.com/trustbloc/bbs-signature-go/bbs12381g2pub"
+	"google.golang.org/protobuf/proto"
 
 	"github.com/trustbloc/kms-go/spi/kms"
 
@@ -353,6 +353,10 @@ func buidCLCredDefParams(kt kms.KeyType, opts ...kms.KeyOpts) *clpb.CLCredDefPar
 }
 
 func (l *LocalKMS) writeImportedKey(ks *tinkpb.Keyset, opts ...kms.PrivateKeyOpts) (string, error) {
+	if ks == nil {
+		return "", errors.New("invalid keyset data")
+	}
+
 	serializedKeyset, err := proto.Marshal(ks)
 	if err != nil {
 		return "", errors.New("invalid keyset data")

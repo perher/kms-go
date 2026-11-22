@@ -12,7 +12,6 @@ import (
 	"crypto/rand"
 	"testing"
 
-	"github.com/golang/protobuf/proto" //nolint:gomodguard_v2,staticcheck // migration to google.golang.org/protobuf needs an audit of Marshal nil handling
 	"github.com/stretchr/testify/require"
 	"github.com/tink-crypto/tink-go/v2/aead"
 	hybrid "github.com/tink-crypto/tink-go/v2/hybrid/subtle"
@@ -22,6 +21,7 @@ import (
 	"github.com/tink-crypto/tink-go/v2/subtle/random"
 	"github.com/tink-crypto/tink-go/v2/testkeyset"
 	"github.com/tink-crypto/tink-go/v2/testutil"
+	"google.golang.org/protobuf/proto"
 
 	"github.com/trustbloc/kms-go/util/cryptoutil"
 

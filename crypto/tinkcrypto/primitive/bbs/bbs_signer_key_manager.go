@@ -157,6 +157,10 @@ func (km *bbsSignerKeyManager) PublicKeyData(serializedPrivKey []byte) (*tinkpb.
 		return nil, errInvalidBBSSignerKey
 	}
 
+	if privKey.PublicKey == nil {
+		return nil, errInvalidBBSSignerKey
+	}
+
 	serializedPubKey, err := proto.Marshal(privKey.PublicKey)
 	if err != nil {
 		return nil, errInvalidBBSSignerKey

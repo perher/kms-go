@@ -7,10 +7,10 @@ SPDX-License-Identifier: Apache-2.0
 package ecdh
 
 import (
-	"github.com/golang/protobuf/proto" //nolint:gomodguard_v2,staticcheck // migration to google.golang.org/protobuf needs an audit of Marshal nil handling
 	"github.com/tink-crypto/tink-go/v2/aead"
 	commonpb "github.com/tink-crypto/tink-go/v2/proto/common_go_proto"
 	tinkpb "github.com/tink-crypto/tink-go/v2/proto/tink_go_proto"
+	"google.golang.org/protobuf/proto"
 
 	cbcaead "github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/aead"
 	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/aead/subtle"

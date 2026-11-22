@@ -151,6 +151,10 @@ func (km *nistPECDHKWPrivateKeyManager) PublicKeyData(serializedPrivKey []byte) 
 		return nil, errInvalidNISTPECDHKWPrivateKey
 	}
 
+	if privKey.PublicKey == nil {
+		return nil, errInvalidNISTPECDHKWPrivateKey
+	}
+
 	serializedPubKey, err := proto.Marshal(privKey.PublicKey)
 	if err != nil {
 		return nil, errInvalidNISTPECDHKWPrivateKey

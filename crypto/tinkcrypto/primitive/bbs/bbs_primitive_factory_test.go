@@ -10,7 +10,6 @@ import (
 	"crypto/rand"
 	"testing"
 
-	"github.com/golang/protobuf/proto" //nolint:gomodguard_v2,staticcheck // migration to google.golang.org/protobuf needs an audit of Marshal nil handling
 	"github.com/stretchr/testify/require"
 	"github.com/tink-crypto/tink-go/v2/core/cryptofmt"
 	"github.com/tink-crypto/tink-go/v2/core/primitiveset"
@@ -23,6 +22,7 @@ import (
 	"github.com/tink-crypto/tink-go/v2/testutil"
 	"github.com/tink-crypto/tink-go/v2/tink"
 	"github.com/trustbloc/bbs-signature-go/bbs12381g2pub"
+	"google.golang.org/protobuf/proto"
 
 	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/bbs/api"
 	bbspb "github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/proto/bbs_go_proto"

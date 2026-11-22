@@ -13,7 +13,6 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/golang/protobuf/proto" //nolint:gomodguard_v2,staticcheck // migration to google.golang.org/protobuf needs an audit of Marshal nil handling
 	"github.com/stretchr/testify/require"
 	"github.com/tink-crypto/tink-go/v2/aead"
 	subtleaead "github.com/tink-crypto/tink-go/v2/aead/subtle"
@@ -22,6 +21,7 @@ import (
 	"github.com/tink-crypto/tink-go/v2/signature"
 	"github.com/tink-crypto/tink-go/v2/subtle/random"
 	"golang.org/x/crypto/chacha20poly1305"
+	"google.golang.org/protobuf/proto"
 
 	cbchmacaead "github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/aead"
 	subtlecbchmacaead "github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/aead/subtle"

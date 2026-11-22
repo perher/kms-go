@@ -162,6 +162,10 @@ func (km *x25519ECDHKWPrivateKeyManager) PublicKeyData(serializedPrivKey []byte)
 		return nil, errInvalidx25519ECDHKWPrivateKey
 	}
 
+	if privKey.PublicKey == nil {
+		return nil, errInvalidx25519ECDHKWPrivateKey
+	}
+
 	serializedPubKey, err := proto.Marshal(privKey.PublicKey)
 	if err != nil {
 		return nil, errInvalidx25519ECDHKWPrivateKey

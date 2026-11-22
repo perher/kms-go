@@ -124,6 +124,10 @@ func (km *secp256k1SignerKeyManager) PublicKeyData(serializedPrivKey []byte) (*t
 		return nil, errInvalidSECP256K1SignKey
 	}
 
+	if privKey.PublicKey == nil {
+		return nil, errInvalidSECP256K1SignKey
+	}
+
 	serializedPubKey, err := proto.Marshal(privKey.PublicKey)
 	if err != nil {
 		return nil, errInvalidSECP256K1SignKey
