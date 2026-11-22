@@ -154,19 +154,14 @@ func buildRegisterCompositeAEADEncHelper(k *tinkpb.KeyTemplate, skf []byte,
 		return nil, fmt.Errorf("compositeAEADEncHelper: failed to fetch KeyManager, error: %w", err)
 	}
 
-	key, err := km.NewKey(skf)
+	keyData, err := km.NewKeyData(skf)
 	if err != nil {
 		return nil, fmt.Errorf("compositeAEADEncHelper: failed to fetch key, error: %w", err)
 	}
 
-	sk, err := proto.Marshal(key)
-	if err != nil {
-		return nil, fmt.Errorf("compositeAEADEncHelper: failed to serialize key, error: %w", err)
-	}
-
 	return &RegisterCompositeAEADEncHelper{
 		encKeyURL:   k.TypeUrl,
-		keyData:     sk,
+		keyData:     keyData.Value,
 		tagSize:     tagSize,
 		ivSize:      ivSize,
 		marshalFunc: json.Marshal,

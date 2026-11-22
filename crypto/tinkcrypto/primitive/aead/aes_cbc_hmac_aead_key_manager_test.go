@@ -46,11 +46,10 @@ func TestNewKeyMultipleTimes(t *testing.T) {
 	const numTests = 24
 
 	for range numTests / 2 {
-		k, err := keyManager.NewKey(keyTemplate.Value)
+		keyData, err := keyManager.NewKeyData(keyTemplate.Value)
 		require.NoError(t, err)
 
-		sk, err := proto.Marshal(k)
-		require.NoErrorf(t, err, "cannot serialize key")
+		sk := keyData.Value
 
 		key := new(aeadpb.AesCbcHmacAeadKey)
 		err = proto.Unmarshal(sk, key)
@@ -80,12 +79,8 @@ func TestNewKeyWithCorruptedFormat(t *testing.T) {
 	keyManager, err := registry.GetKeyManager(AESCBCHMACAEADTypeURL)
 	require.NoError(t, err, "cannot obtain AES-CBC-HMAC-AEAD key manager")
 
-	_, err = keyManager.NewKey([]byte{})
+	_, err = keyManager.NewKeyData([]byte{})
 	require.EqualError(t, err, "aes_cbc_hmac_aead_key_manager: invalid key format")
-
-	_, err = keyManager.NewKey(keyTemplate.Value)
-	require.EqualErrorf(t, err, "aes_cbc_hmac_aead_key_manager: invalid key format",
-		"NewKey got: success, want: error due to corrupted format")
 
 	_, err = keyManager.NewKeyData(keyTemplate.Value)
 	require.EqualErrorf(t, err, "aes_cbc_hmac_aead_key_manager: invalid key format",

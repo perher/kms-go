@@ -316,9 +316,12 @@ func PublicKeyToKeysetHandle(pubKey *cryptoapi.PublicKey, aeadAlg ecdh.AEADAlg) 
 
 	ks := newKeySet(keyURL, marshalledKey, tinkpb.KeyData_ASYMMETRIC_PUBLIC)
 
-	memReader := &keyset.MemReaderWriter{Keyset: ks}
+	serializedKeyset, err := proto.Marshal(ks)
+	if err != nil {
+		return nil, fmt.Errorf("publicKeyToKeysetHandle: failed to marshal keyset: %w", err)
+	}
 
-	parsedHandle, err := insecurecleartextkeyset.Read(memReader)
+	parsedHandle, err := insecurecleartextkeyset.Read(keyset.NewBinaryReader(bytes.NewReader(serializedKeyset)))
 	if err != nil {
 		return nil, fmt.Errorf("publicKeyToKeysetHandle: failed to create key handle: %w", err)
 	}
@@ -378,9 +381,12 @@ func PrivateKeyToKeysetHandle(privKey *cryptoapi.PrivateKey, aeadAlg ecdh.AEADAl
 
 	ks := newKeySet(keyURL, marshalledKey, tinkpb.KeyData_ASYMMETRIC_PRIVATE)
 
-	memReader := &keyset.MemReaderWriter{Keyset: ks}
+	serializedKeyset, err := proto.Marshal(ks)
+	if err != nil {
+		return nil, fmt.Errorf("privateKeyToKeysetHandle: failed to marshal keyset: %w", err)
+	}
 
-	parsedHandle, err := insecurecleartextkeyset.Read(memReader)
+	parsedHandle, err := insecurecleartextkeyset.Read(keyset.NewBinaryReader(bytes.NewReader(serializedKeyset)))
 	if err != nil {
 		return nil, fmt.Errorf("privateKeyToKeysetHandle: failed to create key handle: %w", err)
 	}

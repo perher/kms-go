@@ -7,6 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 package localkms
 
 import (
+	"bytes"
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/x509"
@@ -46,9 +47,13 @@ func PublicKeyBytesToHandle(pubKey []byte, kt kms.KeyType, opts ...kms.KeyOpts) 
 
 	ks := newKeySet(tURL, marshalledKey, tinkpb.KeyData_ASYMMETRIC_PUBLIC)
 
-	memReader := &keyset.MemReaderWriter{Keyset: ks}
+	serializedKeyset, err := proto.Marshal(ks)
+	if err != nil {
+		return nil, fmt.Errorf("failed to marshal keyset: %w", err)
+	}
 
-	parsedHandle, err := insecurecleartextkeyset.Read(memReader)
+	r := keyset.NewBinaryReader(bytes.NewReader(serializedKeyset))
+	parsedHandle, err := insecurecleartextkeyset.Read(r)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create key handle: %w", err)
 	}
