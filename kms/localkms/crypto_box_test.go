@@ -10,7 +10,7 @@ import (
 	"crypto/rand"
 	"testing"
 
-	"github.com/btcsuite/btcutil/base58"
+	"github.com/btcsuite/btcd/address/v2/base58"
 	"github.com/stretchr/testify/require"
 
 	"github.com/trustbloc/kms-go/secretlock/noop"

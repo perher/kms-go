@@ -16,7 +16,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/btcsuite/btcutil/base58"
+	"github.com/btcsuite/btcd/address/v2/base58"
 
 	"github.com/trustbloc/kms-go/doc/jose/jwk"
 )

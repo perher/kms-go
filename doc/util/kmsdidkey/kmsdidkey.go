@@ -12,7 +12,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/btcsuite/btcutil/base58"
+	"github.com/btcsuite/btcd/address/v2/base58"
 	commonpb "github.com/tink-crypto/tink-go/v2/proto/common_go_proto"
 
 	afgocrypto "github.com/trustbloc/kms-go/crypto"
