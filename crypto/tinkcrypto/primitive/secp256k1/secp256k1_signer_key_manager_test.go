@@ -13,11 +13,11 @@ import (
 	"math/big"
 	"testing"
 
-	"github.com/google/tink/go/core/registry"
-	commonpb "github.com/google/tink/go/proto/common_go_proto"
-	tinkpb "github.com/google/tink/go/proto/tink_go_proto"
-	"github.com/google/tink/go/subtle/random"
 	"github.com/stretchr/testify/require"
+	"github.com/tink-crypto/tink-go/v2/core/registry"
+	commonpb "github.com/tink-crypto/tink-go/v2/proto/common_go_proto"
+	tinkpb "github.com/tink-crypto/tink-go/v2/proto/tink_go_proto"
+	"github.com/tink-crypto/tink-go/v2/subtle/random"
 	"google.golang.org/protobuf/proto"
 
 	secp256k1pb "github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/proto/secp256k1_go_proto"
@@ -95,11 +95,11 @@ func TestECDSASecp256K1SignNewKeyBasic(t *testing.T) {
 		serializedFormat, e := proto.Marshal(newSecp256K1KeyFormat(params))
 		require.NoError(t, e)
 
-		tmp, e := km.NewKey(serializedFormat)
+		keyData, e := km.NewKeyData(serializedFormat)
 		require.NoError(t, e)
 
-		key, ok := tmp.(*secp256k1pb.Secp256K1PrivateKey)
-		require.True(t, ok)
+		key := new(secp256k1pb.Secp256K1PrivateKey)
+		require.NoError(t, proto.Unmarshal(keyData.Value, key))
 
 		err = validateECDSASecp256K1PrivateKey(t, key, params)
 		require.NoErrorf(t, err, "invalid private key in test case %d", i)
@@ -119,7 +119,7 @@ func TestECDSASecp256K1SignNewKeyWithInvalidInput(t *testing.T) {
 		serializedFormat, e := proto.Marshal(newSecp256K1KeyFormat(params))
 		require.NoError(t, e)
 
-		_, err = km.NewKey(serializedFormat)
+		_, err = km.NewKeyData(serializedFormat)
 		require.Errorf(t, err, "expect an error in test case %d", i)
 	}
 
@@ -132,15 +132,15 @@ func TestECDSASecp256K1SignNewKeyWithInvalidInput(t *testing.T) {
 		serializedFormat, e := proto.Marshal(newSecp256K1KeyFormat(params))
 		require.NoError(t, e)
 
-		_, err = km.NewKey(serializedFormat)
+		_, err = km.NewKeyData(serializedFormat)
 		require.Errorf(t, err, "expect an error in test case %d", i)
 	}
 
 	// nil input
-	_, err = km.NewKey(nil)
+	_, err = km.NewKeyData(nil)
 	require.Error(t, err, "expect an error when input is nil")
 
-	_, err = km.NewKey([]byte{})
+	_, err = km.NewKeyData([]byte{})
 	require.Error(t, err, "expect an error when input is empty slice")
 }
 
@@ -162,22 +162,13 @@ func TestECDSASecp256K1SignNewKeyMultipleTimes(t *testing.T) {
 		require.NoError(t, e)
 
 		for range nTest {
-			key, e := km.NewKey(serializedFormat)
-			require.NoError(t, e)
-
-			serializedKey, e := proto.Marshal(key)
-			require.NoError(t, e)
-
-			keys[string(serializedKey)] = true
-
 			keyData, e := km.NewKeyData(serializedFormat)
 			require.NoError(t, e)
 
-			serializedKey = keyData.Value
-			keys[string(serializedKey)] = true
+			keys[string(keyData.Value)] = true
 		}
 
-		require.Equalf(t, len(keys), nTest*2, "key is repeated with params: %s", params)
+		require.Equalf(t, nTest, len(keys), "key is repeated with params: %s", params)
 	}
 }
 

@@ -12,7 +12,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/go-jose/go-jose/v3"
+	"github.com/go-jose/go-jose/v4"
 	"github.com/stretchr/testify/require"
 )
 
@@ -819,6 +819,12 @@ func TestDeserialize(t *testing.T) {
 	})
 }
 
+//nolint:gochecknoglobals // go-jose v4 requires explicit lists of allowed algorithms when parsing.
+var (
+	goJoseKeyAlgs     = []jose.KeyAlgorithm{jose.RSA1_5, jose.RSA_OAEP, jose.A128KW, jose.ECDH_ES_A256KW}
+	goJoseContentEncs = []jose.ContentEncryption{jose.A128CBC_HS256, jose.A256GCM}
+)
+
 func TestInterop(t *testing.T) {
 	t.Run("Use go-jose to deserialize JWE that's been serialized with Aries", func(t *testing.T) {
 		ariesJWE, err := Deserialize(exampleRealFullJWE)
@@ -829,7 +835,7 @@ func TestInterop(t *testing.T) {
 		require.NoError(t, err)
 		require.NotEmpty(t, reserializedAriesJWE)
 
-		goJoseJWE, err := jose.ParseEncrypted(reserializedAriesJWE)
+		goJoseJWE, err := jose.ParseEncryptedJSON(reserializedAriesJWE, goJoseKeyAlgs, goJoseContentEncs)
 		require.NoError(t, err)
 		require.NotNil(t, goJoseJWE)
 	})
@@ -842,13 +848,13 @@ func TestInterop(t *testing.T) {
 		require.NoError(t, err)
 		require.Equal(t, exampleRealCompactJWE, compactAriesJWE)
 
-		goJoseJWE, err := jose.ParseEncrypted(compactAriesJWE)
+		goJoseJWE, err := jose.ParseEncryptedCompact(compactAriesJWE, goJoseKeyAlgs, goJoseContentEncs)
 		require.NoError(t, err)
 		require.NotNil(t, goJoseJWE)
 	})
 	t.Run("Use Aries to deserialize JWE that's been serialized with go-jose using full syntax",
 		func(t *testing.T) {
-			goJoseJWE, err := jose.ParseEncrypted(exampleRealFullJWE)
+			goJoseJWE, err := jose.ParseEncryptedJSON(exampleRealFullJWE, goJoseKeyAlgs, goJoseContentEncs)
 			require.NoError(t, err)
 			require.NotNil(t, goJoseJWE)
 
@@ -861,7 +867,7 @@ func TestInterop(t *testing.T) {
 		})
 	t.Run("Use Aries to deserialize JWE that's been serialized with go-jose using compact syntax",
 		func(t *testing.T) {
-			goJoseJWE, err := jose.ParseEncrypted(exampleRealCompactJWE)
+			goJoseJWE, err := jose.ParseEncryptedCompact(exampleRealCompactJWE, goJoseKeyAlgs, goJoseContentEncs)
 			require.NoError(t, err)
 			require.NotNil(t, goJoseJWE)
 
@@ -884,7 +890,7 @@ func TestInterop(t *testing.T) {
 
 		require.Equal(t, exampleRealFullJWE, reserializedAriesJWE)
 
-		goJoseJWE, err := jose.ParseEncrypted(exampleRealFullJWE)
+		goJoseJWE, err := jose.ParseEncryptedJSON(exampleRealFullJWE, goJoseKeyAlgs, goJoseContentEncs)
 		require.NoError(t, err)
 		require.NotNil(t, goJoseJWE)
 
@@ -902,7 +908,7 @@ func TestInterop(t *testing.T) {
 		require.NoError(t, err)
 		require.NotEmpty(t, reserializedAriesJWE)
 
-		goJoseJWE, err := jose.ParseEncrypted(exampleRealCompactJWE)
+		goJoseJWE, err := jose.ParseEncryptedCompact(exampleRealCompactJWE, goJoseKeyAlgs, goJoseContentEncs)
 		require.NoError(t, err)
 		require.NotNil(t, goJoseJWE)
 

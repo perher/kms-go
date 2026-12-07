@@ -23,11 +23,12 @@ import (
 	"testing"
 
 	"github.com/btcsuite/btcd/btcec/v2"
-	"github.com/google/tink/go/keyset"
-	"github.com/google/tink/go/subtle/random"
 	"github.com/stretchr/testify/require"
+	"github.com/tink-crypto/tink-go/v2/keyset"
+	"github.com/tink-crypto/tink-go/v2/subtle/random"
 	"github.com/trustbloc/bbs-signature-go/bbs12381g2pub"
 
+	"github.com/trustbloc/kms-go/internal/primitiveset"
 	"github.com/trustbloc/kms-go/spi/crypto"
 	kmsapi "github.com/trustbloc/kms-go/spi/kms"
 	"github.com/trustbloc/kms-go/spi/secretlock"
@@ -94,7 +95,7 @@ func TestNewKMS_Failure(t *testing.T) {
 		kmsStorage, err := New("", &mockProvider{
 			storage: newInMemoryKMSStore(),
 			secretLock: &mocksecretlock.MockSecretLock{
-				ValEncrypt: "",
+				ValEncrypt: base64.URLEncoding.EncodeToString([]byte("successEncryption")),
 				ValDecrypt: "",
 			},
 		})
@@ -108,7 +109,7 @@ func TestNewKMS_Failure(t *testing.T) {
 		kmsStorage, err := New(badKeyURI, &mockProvider{
 			storage: newInMemoryKMSStore(),
 			secretLock: &mocksecretlock.MockSecretLock{
-				ValEncrypt: "",
+				ValEncrypt: base64.URLEncoding.EncodeToString([]byte("successEncryption")),
 				ValDecrypt: "",
 			},
 		})
@@ -122,7 +123,7 @@ func TestCreateGetRotateKey_Failure(t *testing.T) {
 		kmsStorage, err := New(testMasterKeyURI, &mockProvider{
 			storage: newInMemoryKMSStore(),
 			secretLock: &mocksecretlock.MockSecretLock{
-				ValEncrypt: "",
+				ValEncrypt: base64.URLEncoding.EncodeToString([]byte("successEncryption")),
 				ValDecrypt: "",
 			},
 		})
@@ -167,7 +168,7 @@ func TestCreateGetRotateKey_Failure(t *testing.T) {
 		kmsStorage, err := New(testMasterKeyURI, &mockProvider{
 			storage: mockStore,
 			secretLock: &mocksecretlock.MockSecretLock{
-				ValEncrypt: "",
+				ValEncrypt: base64.URLEncoding.EncodeToString([]byte("successEncryption")),
 				ValDecrypt: "",
 			},
 		})
@@ -183,7 +184,7 @@ func TestCreateGetRotateKey_Failure(t *testing.T) {
 		kmsStorage, err := New(testMasterKeyURI, &mockProvider{
 			storage: newInMemoryKMSStore(),
 			secretLock: &mocksecretlock.MockSecretLock{
-				ValEncrypt: "",
+				ValEncrypt: base64.URLEncoding.EncodeToString([]byte("successEncryption")),
 				ValDecrypt: "",
 			},
 		})
@@ -231,7 +232,7 @@ func TestCreateGetRotateKey_Failure(t *testing.T) {
 
 		_, _, err = kmsStorage.ExportPubKeyBytes(kid)
 		require.EqualError(t, err, "exportPubKeyBytes: failed to export marshalled key: exportPubKeyBytes: "+
-			"failed to get public keyset handle: keyset.Handle: keyset.Handle: keyset contains a non-private key")
+			"failed to get public keyset handle: keyset.Handle: keyset contains a non-private key")
 	})
 
 	t.Run("create And Export invalid key", func(t *testing.T) {
@@ -250,7 +251,7 @@ func TestCreateGetRotateKey_Failure(t *testing.T) {
 		_, _, err = kmsStorage.CreateAndExportPubKeyBytes(kmsapi.HMACSHA256Tag256)
 		require.EqualError(t, err, "createAndExportPubKeyBytes: failed to export new public key bytes: "+
 			"exportPubKeyBytes: failed to export marshalled key: exportPubKeyBytes: failed to get public keyset "+
-			"handle: keyset.Handle: keyset.Handle: keyset contains a non-private key")
+			"handle: keyset.Handle: keyset contains a non-private key")
 	})
 }
 
@@ -359,7 +360,7 @@ func TestLocalKMS_Success(t *testing.T) {
 		require.NotEmpty(t, ks)
 
 		// get key handle primitives
-		newKHPrimitives, e := newKeyHandle.(*keyset.Handle).Primitives()
+		newKHPrimitives, e := primitiveset.Primitives(newKeyHandle.(*keyset.Handle))
 		require.NoError(t, e)
 		require.NotEmpty(t, newKHPrimitives)
 
@@ -368,7 +369,7 @@ func TestLocalKMS_Success(t *testing.T) {
 		require.NoError(t, e)
 		require.NotEmpty(t, loadedKeyHandle)
 
-		readKHPrimitives, e := loadedKeyHandle.(*keyset.Handle).Primitives()
+		readKHPrimitives, e := primitiveset.Primitives(loadedKeyHandle.(*keyset.Handle))
 		require.NoError(t, e)
 		require.NotEmpty(t, newKHPrimitives)
 
@@ -387,7 +388,7 @@ func TestLocalKMS_Success(t *testing.T) {
 		require.NotEmpty(t, rotatedKeyHandle)
 		require.NotEqual(t, newKeyID, keyID)
 
-		rotatedKHPrimitives, e := loadedKeyHandle.(*keyset.Handle).Primitives()
+		rotatedKHPrimitives, e := primitiveset.Primitives(loadedKeyHandle.(*keyset.Handle))
 		require.NoError(t, e)
 		require.NotEmpty(t, newKHPrimitives)
 		require.Equal(t, len(newKHPrimitives.Entries), len(rotatedKHPrimitives.Entries))

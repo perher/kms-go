@@ -7,20 +7,21 @@ SPDX-License-Identifier: Apache-2.0
 package localkms
 
 import (
+	"bytes"
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/x509"
 	"errors"
 	"fmt"
 
-	"github.com/golang/protobuf/proto" //nolint:gomodguard_v2,staticcheck // migration to google.golang.org/protobuf needs an audit of Marshal nil handling
-	"github.com/google/tink/go/insecurecleartextkeyset"
-	"github.com/google/tink/go/keyset"
-	commonpb "github.com/google/tink/go/proto/common_go_proto"
-	ecdsapb "github.com/google/tink/go/proto/ecdsa_go_proto"
-	ed25519pb "github.com/google/tink/go/proto/ed25519_go_proto"
-	tinkpb "github.com/google/tink/go/proto/tink_go_proto"
-	"github.com/google/tink/go/subtle"
+	"github.com/tink-crypto/tink-go/v2/insecurecleartextkeyset"
+	"github.com/tink-crypto/tink-go/v2/keyset"
+	commonpb "github.com/tink-crypto/tink-go/v2/proto/common_go_proto"
+	ecdsapb "github.com/tink-crypto/tink-go/v2/proto/ecdsa_go_proto"
+	ed25519pb "github.com/tink-crypto/tink-go/v2/proto/ed25519_go_proto"
+	tinkpb "github.com/tink-crypto/tink-go/v2/proto/tink_go_proto"
+	"github.com/tink-crypto/tink-go/v2/subtle"
+	"google.golang.org/protobuf/proto"
 
 	"github.com/trustbloc/kms-go/spi/kms"
 
@@ -46,9 +47,13 @@ func PublicKeyBytesToHandle(pubKey []byte, kt kms.KeyType, opts ...kms.KeyOpts) 
 
 	ks := newKeySet(tURL, marshalledKey, tinkpb.KeyData_ASYMMETRIC_PUBLIC)
 
-	memReader := &keyset.MemReaderWriter{Keyset: ks}
+	serializedKeyset, err := proto.Marshal(ks)
+	if err != nil {
+		return nil, fmt.Errorf("failed to marshal keyset: %w", err)
+	}
 
-	parsedHandle, err := insecurecleartextkeyset.Read(memReader)
+	r := keyset.NewBinaryReader(bytes.NewReader(serializedKeyset))
+	parsedHandle, err := insecurecleartextkeyset.Read(r)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create key handle: %w", err)
 	}

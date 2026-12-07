@@ -19,7 +19,7 @@ import (
 	"strings"
 
 	"github.com/btcsuite/btcd/btcec/v2"
-	"github.com/go-jose/go-jose/v3"
+	"github.com/go-jose/go-jose/v4"
 	"github.com/trustbloc/bbs-signature-go/bbs12381g2pub"
 	"golang.org/x/crypto/ed25519"
 
@@ -39,6 +39,9 @@ const (
 	bls12381G2Crv  = "BLS12381_G2"
 	bls12381G2Size = 96
 	blsComprPrivSz = 32
+
+	// secp256k1PubKeyUncompressed is the SEC1 prefix byte of an uncompressed public key.
+	secp256k1PubKeyUncompressed = 0x04
 )
 
 // JWK (JSON Web Key) is a JSON data structure that represents a cryptographic key.
@@ -285,7 +288,13 @@ func unmarshalSecp256k1(jwk *jsonWebKey) (*JWK, error) {
 	x := jwk.X.bigInt()
 	y := jwk.Y.bigInt()
 
-	if !curve.IsOnCurve(x, y) {
+	// ParsePubKey rejects points that are not on the curve.
+	uncompressed := make([]byte, 0, 1+len(jwk.X.data)+len(jwk.Y.data))
+	uncompressed = append(uncompressed, secp256k1PubKeyUncompressed)
+	uncompressed = append(uncompressed, jwk.X.data...)
+	uncompressed = append(uncompressed, jwk.Y.data...)
+
+	if _, err := btcec.ParsePubKey(uncompressed); err != nil {
 		return nil, ErrInvalidKey
 	}
 

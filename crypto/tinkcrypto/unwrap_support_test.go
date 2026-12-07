@@ -12,16 +12,16 @@ import (
 	"crypto/rand"
 	"testing"
 
-	"github.com/golang/protobuf/proto" //nolint:gomodguard_v2,staticcheck // migration to google.golang.org/protobuf needs an audit of Marshal nil handling
-	"github.com/google/tink/go/aead"
-	hybrid "github.com/google/tink/go/hybrid/subtle"
-	"github.com/google/tink/go/keyset"
-	commonpb "github.com/google/tink/go/proto/common_go_proto"
-	tinkpb "github.com/google/tink/go/proto/tink_go_proto"
-	"github.com/google/tink/go/subtle/random"
-	"github.com/google/tink/go/testkeyset"
-	"github.com/google/tink/go/testutil"
 	"github.com/stretchr/testify/require"
+	"github.com/tink-crypto/tink-go/v2/aead"
+	hybrid "github.com/tink-crypto/tink-go/v2/hybrid/subtle"
+	"github.com/tink-crypto/tink-go/v2/keyset"
+	commonpb "github.com/tink-crypto/tink-go/v2/proto/common_go_proto"
+	tinkpb "github.com/tink-crypto/tink-go/v2/proto/tink_go_proto"
+	"github.com/tink-crypto/tink-go/v2/subtle/random"
+	"github.com/tink-crypto/tink-go/v2/testkeyset"
+	"github.com/tink-crypto/tink-go/v2/testutil"
+	"google.golang.org/protobuf/proto"
 
 	"github.com/trustbloc/kms-go/util/cryptoutil"
 
@@ -39,9 +39,8 @@ func Test_ExtractPrivKey(t *testing.T) {
 	require.EqualError(t, err, "extractPrivKey: can't extract unsupported private key 'type.googleapis.com/"+
 		"google.crypto.tink.AesGcmKey'")
 
-	require.PanicsWithValue(t, "keyset.Handle: keyset must be non nil", func() {
-		_, _ = extractPrivKey(&keyset.Handle{}) //nolint:errcheck // Expected to panic
-	})
+	_, err = extractPrivKey(&keyset.Handle{})
+	require.EqualError(t, err, "extractPrivKey: retrieving private key failed: entries is empty")
 
 	badPrivateKeyProto := generateECDHAEADPrivateKey(t, commonpb.EllipticCurveType_CURVE25519, // <-- invalid EC curve
 		ecdhpb.KeyType_EC, aead.AES128GCMKeyTemplate(), random.GetRandomBytes(32))

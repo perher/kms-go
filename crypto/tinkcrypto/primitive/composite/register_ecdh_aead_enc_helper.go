@@ -12,13 +12,13 @@ import (
 	"fmt"
 	"slices"
 
-	aead "github.com/google/tink/go/aead/subtle"
-	"github.com/google/tink/go/core/registry"
-	gcmpb "github.com/google/tink/go/proto/aes_gcm_go_proto"
-	chachapb "github.com/google/tink/go/proto/chacha20_poly1305_go_proto"
-	tinkpb "github.com/google/tink/go/proto/tink_go_proto"
-	xchachapb "github.com/google/tink/go/proto/xchacha20_poly1305_go_proto"
-	"github.com/google/tink/go/tink"
+	aead "github.com/tink-crypto/tink-go/v2/aead/subtle"
+	"github.com/tink-crypto/tink-go/v2/core/registry"
+	gcmpb "github.com/tink-crypto/tink-go/v2/proto/aes_gcm_go_proto"
+	chachapb "github.com/tink-crypto/tink-go/v2/proto/chacha20_poly1305_go_proto"
+	tinkpb "github.com/tink-crypto/tink-go/v2/proto/tink_go_proto"
+	xchachapb "github.com/tink-crypto/tink-go/v2/proto/xchacha20_poly1305_go_proto"
+	"github.com/tink-crypto/tink-go/v2/tink"
 	"golang.org/x/crypto/chacha20poly1305"
 	"google.golang.org/protobuf/proto"
 
@@ -154,19 +154,14 @@ func buildRegisterCompositeAEADEncHelper(k *tinkpb.KeyTemplate, skf []byte,
 		return nil, fmt.Errorf("compositeAEADEncHelper: failed to fetch KeyManager, error: %w", err)
 	}
 
-	key, err := km.NewKey(skf)
+	keyData, err := km.NewKeyData(skf)
 	if err != nil {
 		return nil, fmt.Errorf("compositeAEADEncHelper: failed to fetch key, error: %w", err)
 	}
 
-	sk, err := proto.Marshal(key)
-	if err != nil {
-		return nil, fmt.Errorf("compositeAEADEncHelper: failed to serialize key, error: %w", err)
-	}
-
 	return &RegisterCompositeAEADEncHelper{
 		encKeyURL:   k.TypeUrl,
-		keyData:     sk,
+		keyData:     keyData.Value,
 		tagSize:     tagSize,
 		ivSize:      ivSize,
 		marshalFunc: json.Marshal,

@@ -13,7 +13,7 @@ import (
 	"maps"
 	"strings"
 
-	"github.com/go-jose/go-jose/v3/json"
+	"github.com/go-jose/go-jose/v4/json"
 )
 
 const (

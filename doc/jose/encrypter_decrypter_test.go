@@ -21,12 +21,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/go-jose/go-jose/v3"
-	hybrid "github.com/google/tink/go/hybrid/subtle"
-	"github.com/google/tink/go/keyset"
-	tinkpb "github.com/google/tink/go/proto/tink_go_proto"
-	"github.com/google/tink/go/subtle"
+	"github.com/go-jose/go-jose/v4"
 	"github.com/stretchr/testify/require"
+	hybrid "github.com/tink-crypto/tink-go/v2/hybrid/subtle"
+	"github.com/tink-crypto/tink-go/v2/keyset"
+	tinkpb "github.com/tink-crypto/tink-go/v2/proto/tink_go_proto"
+	"github.com/tink-crypto/tink-go/v2/subtle"
 
 	mockstorage "github.com/trustbloc/kms-go/internal/mock/storage"
 
@@ -43,6 +43,20 @@ import (
 
 	cryptoapi "github.com/trustbloc/kms-go/spi/crypto"
 	"github.com/trustbloc/kms-go/spi/kms"
+)
+
+// go-jose v4 requires explicit allow-lists of key and content encryption algorithms when parsing a JWE.
+//
+//nolint:gochecknoglobals
+var (
+	goJoseKeyAlgs = []jose.KeyAlgorithm{
+		jose.ECDH_ES_A128KW, jose.ECDH_ES_A192KW, jose.ECDH_ES_A256KW, "ECDH-ES+XC20PKW",
+		"ECDH-1PU+A128KW", "ECDH-1PU+A192KW", "ECDH-1PU+A256KW", "ECDH-1PU+XC20PKW",
+	}
+	goJoseContentEncs = []jose.ContentEncryption{
+		jose.A128GCM, jose.A192GCM, jose.A256GCM, jose.A128CBC_HS256, jose.A192CBC_HS384, jose.A256CBC_HS512,
+		"A256CBC-HS384", "XC20P",
+	}
 )
 
 const (
@@ -572,7 +586,7 @@ func TestJWEEncryptRoundTrip(t *testing.T) {
 			t.Logf("* protected headers: %s", protectedHeadersStr)
 
 			// try to deserialize with go-jose (can't decrypt in go-jose since private key is protected by Tink)
-			joseJWE, err := jose.ParseEncrypted(serializedJWE)
+			joseJWE, err := parseWithGoJose(serializedJWE, tc.useCompact)
 			require.NoError(t, err)
 			require.NotEmpty(t, joseJWE)
 
@@ -736,7 +750,7 @@ func TestJWEEncryptRoundTrip(t *testing.T) {
 				t.Logf("* anoncrypt JWE (%s serialization) with kid as did:key: %s", serialization, jweStr)
 
 				// try to deserialize with go-jose (can't decrypt in go-jose since private key is protected by Tink)
-				joseJWE, err := jose.ParseEncrypted(serializedJWE)
+				joseJWE, err := parseWithGoJose(serializedJWE, tc.useCompact)
 				require.NoError(t, err)
 				require.NotEmpty(t, joseJWE)
 
@@ -884,7 +898,7 @@ func TestInteropWithLocalJoseEncryptAndGoJoseDecrypt(t *testing.T) {
 	require.NoError(t, err)
 
 	// now parse serializedJWE using go-jose
-	gjParsedJWE, err := jose.ParseEncrypted(serializedJWE)
+	gjParsedJWE, err := jose.ParseEncryptedJSON(serializedJWE, goJoseKeyAlgs, goJoseContentEncs)
 	require.NoError(t, err)
 
 	// Decrypt with third recipient's private key (non Tink key)
@@ -926,7 +940,7 @@ func TestInteropWithLocalJoseEncryptAndGoJoseDecryptUsingCompactSerialization(t 
 	require.NoError(t, err)
 
 	// now parse serializedJWE using go-jose
-	gjParsedJWE, err := jose.ParseEncrypted(serializedJWE)
+	gjParsedJWE, err := jose.ParseEncryptedCompact(serializedJWE, goJoseKeyAlgs, goJoseContentEncs)
 	require.NoError(t, err)
 
 	// Decrypt with recipient's private key
@@ -1556,7 +1570,7 @@ func TestECDH1PU(t *testing.T) {
 				t.Logf("* authcrypt JWE (%s serialization) with kid as did:key: %s", serialization, jweStr)
 
 				// try to deserialize with go-jose (can't decrypt in go-jose since private key is protected by Tink)
-				joseJWE, err := jose.ParseEncrypted(serializedJWE)
+				joseJWE, err := parseWithGoJose(serializedJWE, tc.useCompact)
 				require.NoError(t, err)
 				require.NotEmpty(t, joseJWE)
 
@@ -1704,4 +1718,13 @@ func convertX25519ToKH(t *testing.T, keys, kids []string) map[string]*keyset.Han
 	}
 
 	return khs
+}
+
+// parseWithGoJose parses a serialized JWE with go-jose using the serialization-specific parser.
+func parseWithGoJose(serializedJWE string, compact bool) (*jose.JSONWebEncryption, error) {
+	if compact {
+		return jose.ParseEncryptedCompact(serializedJWE, goJoseKeyAlgs, goJoseContentEncs)
+	}
+
+	return jose.ParseEncryptedJSON(serializedJWE, goJoseKeyAlgs, goJoseContentEncs)
 }

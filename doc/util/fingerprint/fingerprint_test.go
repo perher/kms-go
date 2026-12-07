@@ -18,8 +18,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/btcsuite/btcutil/base58"
-	"github.com/go-jose/go-jose/v3"
+	"github.com/btcsuite/btcd/address/v2/base58"
+	"github.com/go-jose/go-jose/v4"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -266,7 +266,7 @@ func TestCreateDIDKeyByJwk(t *testing.T) {
 				jwkKey, err = jwksupport.JWKFromKey(&publicKey)
 
 				if tc.name == "test EC with invalid curve" {
-					require.EqualError(t, err, "create JWK: go-jose/go-jose: unsupported/unknown elliptic curve")
+					require.EqualError(t, err, "create JWK: go-jose/go-jose: unsupported key type, format, curve, or RSA modulus size")
 					jwkKey = &jwk.JWK{
 						JSONWebKey: jose.JSONWebKey{},
 						Kty:        "EC",

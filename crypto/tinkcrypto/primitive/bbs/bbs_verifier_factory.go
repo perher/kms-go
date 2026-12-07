@@ -10,13 +10,13 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/google/tink/go/core/cryptofmt"
-	"github.com/google/tink/go/core/primitiveset"
-	"github.com/google/tink/go/core/registry"
-	"github.com/google/tink/go/keyset"
-	tinkpb "github.com/google/tink/go/proto/tink_go_proto"
+	"github.com/tink-crypto/tink-go/v2/core/cryptofmt"
+	"github.com/tink-crypto/tink-go/v2/core/registry"
+	"github.com/tink-crypto/tink-go/v2/keyset"
+	tinkpb "github.com/tink-crypto/tink-go/v2/proto/tink_go_proto"
 
 	bbsapi "github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/bbs/api"
+	"github.com/trustbloc/kms-go/internal/primitiveset"
 )
 
 // NewVerifier returns a Verifier primitive from the given keyset handle.
@@ -26,7 +26,7 @@ func NewVerifier(h *keyset.Handle) (bbsapi.Verifier, error) {
 
 // NewVerifierWithKeyManager returns a Verifier primitive from the given keyset handle and custom key manager.
 func NewVerifierWithKeyManager(h *keyset.Handle, km registry.KeyManager) (bbsapi.Verifier, error) {
-	ps, err := h.PrimitivesWithKeyManager(km)
+	ps, err := primitiveset.PrimitivesWithKeyManager(h, km)
 	if err != nil {
 		return nil, fmt.Errorf("bbs_verifier_factory: cannot obtain primitive set: %w", err)
 	}

@@ -11,8 +11,8 @@ import (
 	"errors"
 	"fmt"
 
-	josecipher "github.com/go-jose/go-jose/v3/cipher"
-	"github.com/google/tink/go/subtle/random"
+	josecipher "github.com/go-jose/go-jose/v4/cipher"
+	"github.com/tink-crypto/tink-go/v2/subtle/random"
 )
 
 // AESCBCHMAC is an implementation of AEAD interface.

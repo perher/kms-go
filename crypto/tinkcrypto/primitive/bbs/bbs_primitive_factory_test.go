@@ -10,22 +10,22 @@ import (
 	"crypto/rand"
 	"testing"
 
-	"github.com/golang/protobuf/proto" //nolint:gomodguard_v2,staticcheck // migration to google.golang.org/protobuf needs an audit of Marshal nil handling
-	"github.com/google/tink/go/core/cryptofmt"
-	"github.com/google/tink/go/core/primitiveset"
-	"github.com/google/tink/go/keyset"
-	commonpb "github.com/google/tink/go/proto/common_go_proto"
-	tinkpb "github.com/google/tink/go/proto/tink_go_proto"
-	"github.com/google/tink/go/signature"
-	"github.com/google/tink/go/subtle"
-	"github.com/google/tink/go/testkeyset"
-	"github.com/google/tink/go/testutil"
-	"github.com/google/tink/go/tink"
 	"github.com/stretchr/testify/require"
+	"github.com/tink-crypto/tink-go/v2/core/cryptofmt"
+	"github.com/tink-crypto/tink-go/v2/keyset"
+	commonpb "github.com/tink-crypto/tink-go/v2/proto/common_go_proto"
+	tinkpb "github.com/tink-crypto/tink-go/v2/proto/tink_go_proto"
+	"github.com/tink-crypto/tink-go/v2/signature"
+	"github.com/tink-crypto/tink-go/v2/subtle"
+	"github.com/tink-crypto/tink-go/v2/testkeyset"
+	"github.com/tink-crypto/tink-go/v2/testutil"
+	"github.com/tink-crypto/tink-go/v2/tink"
 	"github.com/trustbloc/bbs-signature-go/bbs12381g2pub"
+	"google.golang.org/protobuf/proto"
 
 	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/bbs/api"
 	bbspb "github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/proto/bbs_go_proto"
+	"github.com/trustbloc/kms-go/internal/primitiveset"
 )
 
 //nolint:gocognit // test with many sub-cases
@@ -135,7 +135,7 @@ func TestSignerVerifierFactory(t *testing.T) {
 			} else {
 				// building new signer with private keyset handle that has a bad Tink key url parameter should fail
 				require.EqualError(t, err, "bbs_sign_factory: cannot obtain primitive set: "+
-					"registry.PrimitivesWithKeyManager: cannot get primitive from key: registry.GetKeyManager: "+
+					"handle.PrimitivesWithKeyManager: cannot get primitive from key: registry.GetKeyManager: "+
 					"unsupported key type: bad/url")
 
 				// set valid keyURL temporarily to rebuild a valid signer and continue test
@@ -167,7 +167,7 @@ func TestSignerVerifierFactory(t *testing.T) {
 					// now try to directly call newWrappedSigner with a bad primitive set.
 					var badPS *primitiveset.PrimitiveSet
 
-					badPS, err = tmpKHPriv.PrimitivesWithKeyManager(nil)
+					badPS, err = primitiveset.PrimitivesWithKeyManager(tmpKHPriv, nil)
 					require.NoError(t, err)
 
 					// create an ECDSA tink key
@@ -192,7 +192,7 @@ func TestSignerVerifierFactory(t *testing.T) {
 						prefix       string
 					)
 
-					ecPrimitives, err = tmpKHPriv.Primitives()
+					ecPrimitives, err = primitiveset.Primitives(tmpKHPriv)
 					require.NoError(t, err)
 
 					prefix, err = cryptofmt.OutputPrefix(ecPrivKey)
@@ -286,7 +286,7 @@ func TestSignerVerifierFactory(t *testing.T) {
 				// now try to directly call newWrappedSigner with a bad primitive set.
 				var badPS *primitiveset.PrimitiveSet
 
-				badPS, err = tmpKHPriv.PrimitivesWithKeyManager(nil)
+				badPS, err = primitiveset.PrimitivesWithKeyManager(tmpKHPriv, nil)
 				require.NoError(t, err)
 
 				_, err = newWrappedSigner(badPS)
@@ -298,7 +298,7 @@ func TestSignerVerifierFactory(t *testing.T) {
 						prefix       string
 					)
 
-					ecPrimitives, err = tmpKHPriv.Primitives()
+					ecPrimitives, err = primitiveset.Primitives(tmpKHPriv)
 					require.NoError(t, err)
 
 					prefix, err = cryptofmt.OutputPrefix(ecPrivKey)
@@ -351,7 +351,7 @@ func TestSignerVerifierFactory(t *testing.T) {
 
 					_, err = NewVerifier(tmpKHPub)
 					require.EqualError(t, err, "bbs_verifier_factory: cannot obtain primitive set: "+
-						"registry.PrimitivesWithKeyManager: cannot get primitive from key: registry.GetKeyManager: "+
+						"handle.PrimitivesWithKeyManager: cannot get primitive from key: registry.GetKeyManager: "+
 						"unsupported key type: bad/url")
 				})
 
@@ -475,7 +475,7 @@ func TestSignerVerifierFactory(t *testing.T) {
 
 					var badPS *primitiveset.PrimitiveSet
 
-					badPS, err = invalidKHPub.PrimitivesWithKeyManager(nil)
+					badPS, err = primitiveset.PrimitivesWithKeyManager(invalidKHPub, nil)
 					require.NoError(t, err)
 
 					invalidVerifier, ok := tmpVerifier.(*wrappedVerifier)

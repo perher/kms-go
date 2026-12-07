@@ -10,7 +10,7 @@ import (
 	"crypto/rand"
 	"testing"
 
-	"github.com/btcsuite/btcutil/base58"
+	"github.com/btcsuite/btcd/address/v2/base58"
 	"github.com/stretchr/testify/require"
 
 	"github.com/trustbloc/kms-go/secretlock/noop"
@@ -84,8 +84,8 @@ func TestBoxSeal(t *testing.T) {
 
 		_, err := b.SealOpen(msg, base58.Decode("BADKEY23452345234523452345"))
 		require.NotNil(t, err)
-		require.Contains(t, err.Error(), "sealOpen: failed to exportPriveKeyBytes: getKeySet: "+
-			"failed to read json keyset from reader")
+		require.Contains(t, err.Error(), "sealOpen: failed to compute ED25519 kid: createKID: "+
+			"failed to get jwk Thumbprint: go-jose/go-jose: invalid Ed25519 public key, wrong length for x")
 	})
 
 	t.Run("Failed decrypt, short message", func(t *testing.T) {

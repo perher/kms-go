@@ -25,16 +25,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/google/tink/go/aead"
-	aeadsubtle "github.com/google/tink/go/aead/subtle"
-	"github.com/google/tink/go/core/primitiveset"
-	"github.com/google/tink/go/keyset"
-	"github.com/google/tink/go/mac"
-	"github.com/google/tink/go/signature"
-	"github.com/google/tink/go/subtle/random"
 	"github.com/stretchr/testify/require"
+	"github.com/tink-crypto/tink-go/v2/aead"
+	aeadsubtle "github.com/tink-crypto/tink-go/v2/aead/subtle"
+	"github.com/tink-crypto/tink-go/v2/keyset"
+	"github.com/tink-crypto/tink-go/v2/mac"
+	"github.com/tink-crypto/tink-go/v2/signature"
+	"github.com/tink-crypto/tink-go/v2/subtle/random"
 	"golang.org/x/crypto/chacha20poly1305"
 
+	"github.com/trustbloc/kms-go/internal/primitiveset"
 	cryptoapi "github.com/trustbloc/kms-go/spi/crypto"
 
 	"github.com/trustbloc/kms-go/crypto/tinkcrypto"
@@ -182,7 +182,7 @@ func encryptPOSTHandle(w http.ResponseWriter, reqBody []byte, encKH *keyset.Hand
 		return err
 	}
 
-	ps, err := encKH.Primitives()
+	ps, err := primitiveset.Primitives(encKH)
 	if err != nil {
 		return err
 	}
@@ -228,7 +228,7 @@ func decryptPOSTHandle(w http.ResponseWriter, reqBody []byte, encKH *keyset.Hand
 		return err
 	}
 
-	ps, err := encKH.Primitives()
+	ps, err := primitiveset.Primitives(encKH)
 	if err != nil {
 		return err
 	}

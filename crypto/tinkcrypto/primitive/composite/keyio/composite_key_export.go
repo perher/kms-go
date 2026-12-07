@@ -14,13 +14,13 @@ import (
 	"io"
 	"strings"
 
-	"github.com/golang/protobuf/proto" //nolint:gomodguard_v2,staticcheck // migration to google.golang.org/protobuf needs an audit of Marshal nil handling
-	tinkaead "github.com/google/tink/go/aead"
-	hybrid "github.com/google/tink/go/hybrid/subtle"
-	"github.com/google/tink/go/insecurecleartextkeyset"
-	"github.com/google/tink/go/keyset"
-	commonpb "github.com/google/tink/go/proto/common_go_proto"
-	tinkpb "github.com/google/tink/go/proto/tink_go_proto"
+	tinkaead "github.com/tink-crypto/tink-go/v2/aead"
+	hybrid "github.com/tink-crypto/tink-go/v2/hybrid/subtle"
+	"github.com/tink-crypto/tink-go/v2/insecurecleartextkeyset"
+	"github.com/tink-crypto/tink-go/v2/keyset"
+	commonpb "github.com/tink-crypto/tink-go/v2/proto/common_go_proto"
+	tinkpb "github.com/tink-crypto/tink-go/v2/proto/tink_go_proto"
+	"google.golang.org/protobuf/proto"
 
 	"github.com/trustbloc/kms-go/spi/kms"
 
@@ -316,9 +316,12 @@ func PublicKeyToKeysetHandle(pubKey *cryptoapi.PublicKey, aeadAlg ecdh.AEADAlg) 
 
 	ks := newKeySet(keyURL, marshalledKey, tinkpb.KeyData_ASYMMETRIC_PUBLIC)
 
-	memReader := &keyset.MemReaderWriter{Keyset: ks}
+	serializedKeyset, err := proto.Marshal(ks)
+	if err != nil {
+		return nil, fmt.Errorf("publicKeyToKeysetHandle: failed to marshal keyset: %w", err)
+	}
 
-	parsedHandle, err := insecurecleartextkeyset.Read(memReader)
+	parsedHandle, err := insecurecleartextkeyset.Read(keyset.NewBinaryReader(bytes.NewReader(serializedKeyset)))
 	if err != nil {
 		return nil, fmt.Errorf("publicKeyToKeysetHandle: failed to create key handle: %w", err)
 	}
@@ -378,9 +381,12 @@ func PrivateKeyToKeysetHandle(privKey *cryptoapi.PrivateKey, aeadAlg ecdh.AEADAl
 
 	ks := newKeySet(keyURL, marshalledKey, tinkpb.KeyData_ASYMMETRIC_PRIVATE)
 
-	memReader := &keyset.MemReaderWriter{Keyset: ks}
+	serializedKeyset, err := proto.Marshal(ks)
+	if err != nil {
+		return nil, fmt.Errorf("privateKeyToKeysetHandle: failed to marshal keyset: %w", err)
+	}
 
-	parsedHandle, err := insecurecleartextkeyset.Read(memReader)
+	parsedHandle, err := insecurecleartextkeyset.Read(keyset.NewBinaryReader(bytes.NewReader(serializedKeyset)))
 	if err != nil {
 		return nil, fmt.Errorf("privateKeyToKeysetHandle: failed to create key handle: %w", err)
 	}

@@ -17,14 +17,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/golang/protobuf/proto" //nolint:gomodguard_v2,staticcheck // migration to google.golang.org/protobuf needs an audit of Marshal nil handling
-	tinkaead "github.com/google/tink/go/aead"
-	"github.com/google/tink/go/hybrid"
-	"github.com/google/tink/go/hybrid/subtle"
-	"github.com/google/tink/go/keyset"
-	commonpb "github.com/google/tink/go/proto/common_go_proto"
-	tinkpb "github.com/google/tink/go/proto/tink_go_proto"
 	"github.com/stretchr/testify/require"
+	tinkaead "github.com/tink-crypto/tink-go/v2/aead"
+	"github.com/tink-crypto/tink-go/v2/hybrid"
+	"github.com/tink-crypto/tink-go/v2/hybrid/subtle"
+	"github.com/tink-crypto/tink-go/v2/keyset"
+	commonpb "github.com/tink-crypto/tink-go/v2/proto/common_go_proto"
+	tinkpb "github.com/tink-crypto/tink-go/v2/proto/tink_go_proto"
+	"google.golang.org/protobuf/proto"
 
 	cryptoapi "github.com/trustbloc/kms-go/spi/crypto"
 
@@ -347,7 +347,7 @@ func TestNegativeCases(t *testing.T) {
 		require.NoError(t, err)
 
 		_, err = ExtractPrimaryPublicKey(badKH)
-		require.EqualError(t, err, "extractPrimaryPublicKey: failed to get public key content: exporting "+
+		require.EqualError(t, err, "extractPrimaryPublicKey: failed to get public key content: keyset.Handle: exporting "+
 			"unencrypted secret key material is forbidden")
 	})
 

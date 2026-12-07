@@ -14,19 +14,19 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/golang/protobuf/proto" //nolint:gomodguard_v2,staticcheck // migration to google.golang.org/protobuf needs an audit of Marshal nil handling
-	"github.com/google/tink/go/aead"
-	"github.com/google/tink/go/core/primitiveset"
-	hybrid "github.com/google/tink/go/hybrid/subtle"
-	"github.com/google/tink/go/keyset"
-	commonpb "github.com/google/tink/go/proto/common_go_proto"
-	tinkpb "github.com/google/tink/go/proto/tink_go_proto"
-	"github.com/google/tink/go/signature"
-	"github.com/google/tink/go/subtle/random"
-	"github.com/google/tink/go/testkeyset"
-	"github.com/google/tink/go/testutil"
 	"github.com/stretchr/testify/require"
+	"github.com/tink-crypto/tink-go/v2/aead"
+	hybrid "github.com/tink-crypto/tink-go/v2/hybrid/subtle"
+	"github.com/tink-crypto/tink-go/v2/keyset"
+	commonpb "github.com/tink-crypto/tink-go/v2/proto/common_go_proto"
+	tinkpb "github.com/tink-crypto/tink-go/v2/proto/tink_go_proto"
+	"github.com/tink-crypto/tink-go/v2/signature"
+	"github.com/tink-crypto/tink-go/v2/subtle/random"
+	"github.com/tink-crypto/tink-go/v2/testkeyset"
+	"github.com/tink-crypto/tink-go/v2/testutil"
+	"google.golang.org/protobuf/proto"
 
+	"github.com/trustbloc/kms-go/internal/primitiveset"
 	"github.com/trustbloc/kms-go/util/cryptoutil"
 
 	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/composite"
@@ -278,7 +278,7 @@ func TestECDHESFactoryWithBadKeysetType(t *testing.T) {
 	// creating new primitives with an invalid keyset (should be public keyset) should fail
 	e, err := NewECDHEncrypt(khPriv)
 	require.EqualError(t, err, fmt.Sprintf("ecdh_factory: cannot obtain primitive set: "+
-		"registry.PrimitivesWithKeyManager: cannot get primitive from key: registry.GetKeyManager: "+
+		"handle.PrimitivesWithKeyManager: cannot get primitive from key: registry.GetKeyManager: "+
 		"unsupported key type: %s",
 		badKeyURLKeyTypeURL))
 	require.Empty(t, e)
@@ -286,7 +286,7 @@ func TestECDHESFactoryWithBadKeysetType(t *testing.T) {
 	// creating new primitives with a keyset containing an invalid key type should fail
 	d, err := NewECDHDecrypt(khPriv)
 	require.EqualError(t, err, fmt.Sprintf("ecdh_factory: cannot obtain primitive set: "+
-		"registry.PrimitivesWithKeyManager: cannot get primitive from key: registry.GetKeyManager: "+
+		"handle.PrimitivesWithKeyManager: cannot get primitive from key: registry.GetKeyManager: "+
 		"unsupported key type: %s",
 		badKeyURLKeyTypeURL))
 	require.Empty(t, d)
@@ -296,7 +296,7 @@ func TestNewEncryptPrimitiveSetFail(t *testing.T) {
 	kh, err := keyset.NewHandle(signature.ECDSAP256KeyTemplate())
 	require.NoError(t, err)
 
-	primitiveSet, err := kh.Primitives()
+	primitiveSet, err := primitiveset.Primitives(kh)
 	require.NoError(t, err)
 
 	// calling newEncryptPrimitiveSet with non CompositeEncrypt primitiveSet should fail
@@ -311,7 +311,7 @@ func TestNewEncryptPrimitiveSetFail(t *testing.T) {
 	require.NoError(t, err)
 
 	// primitives of a valid Public keyset.Handle do Encrypt() (while Private Handle do Decrypt())
-	primitiveSet2, err := validPubKH.Primitives()
+	primitiveSet2, err := primitiveset.Primitives(validPubKH)
 	require.NoError(t, err)
 
 	// ensure calling newEncryptPrimitiveSet is successful with valid primitiveSet2
@@ -347,7 +347,7 @@ func TestEncryptPrimitiveSetFail(t *testing.T) {
 	require.NoError(t, err)
 
 	// primitives of a valid Public keyset.Handle do Encrypt() (while Private Handle do Decrypt())
-	primitiveSet, err := validPubKH.Primitives()
+	primitiveSet, err := primitiveset.Primitives(validPubKH)
 	require.NoError(t, err)
 
 	// ensure calling newEncryptPrimitiveSet is successful with valid primitiveSet
@@ -363,7 +363,7 @@ func TestEncryptPrimitiveSetFail(t *testing.T) {
 	kh, err := keyset.NewHandle(signature.ECDSAP256KeyTemplate())
 	require.NoError(t, err)
 
-	sigPS, err := kh.Primitives()
+	sigPS, err := primitiveset.Primitives(kh)
 	require.NoError(t, err)
 
 	encPrimitiveSet.ps.Primary = sigPS.Primary
@@ -377,7 +377,7 @@ func TestNewDecryptPrimitiveSetFail(t *testing.T) {
 	kh, err := keyset.NewHandle(signature.ECDSAP256KeyTemplate())
 	require.NoError(t, err)
 
-	primitiveSet, err := kh.Primitives()
+	primitiveSet, err := primitiveset.Primitives(kh)
 	require.NoError(t, err)
 
 	// calling newEncryptPrimitiveSet with non CompositeEncrypt primitiveSet should fail
@@ -389,7 +389,7 @@ func TestNewDecryptPrimitiveSetFail(t *testing.T) {
 	require.NoError(t, err)
 
 	// primitives of a valid Private keyset.Handle do Decrypt() (while Public Handle do Encrypt())
-	primitiveSet2, err := validKH.Primitives()
+	primitiveSet2, err := primitiveset.Primitives(validKH)
 	require.NoError(t, err)
 
 	// ensure calling newDecryptPrimitiveSet is successful with valid primitiveSet2
@@ -425,7 +425,7 @@ func TestDecryptPrimitiveSetFail(t *testing.T) {
 	require.NoError(t, err)
 
 	// primitives of a valid Private keyset.Handle do Decrypt() (while Public Handle do Encrypt())
-	primitiveSet, err := validKH.Primitives()
+	primitiveSet, err := primitiveset.Primitives(validKH)
 	require.NoError(t, err)
 
 	// ensure calling newEncryptPrimitiveSet is successful with valid primitiveSet
@@ -434,7 +434,7 @@ func TestDecryptPrimitiveSetFail(t *testing.T) {
 	require.NotEmpty(t, decPrimitiveSet)
 
 	// primitives of a valid Public Handle do Encrypt() so it should fail for newDecryptPrimitiveSet
-	primitiveSetBad, err := validPubKH.Primitives()
+	primitiveSetBad, err := primitiveset.Primitives(validPubKH)
 	require.NoError(t, err)
 
 	// ensure calling newEncryptPrimitiveSet fails with invalid primitiveSetBad
@@ -449,7 +449,7 @@ func TestDecryptPrimitiveSetFail(t *testing.T) {
 	kh, err := keyset.NewHandle(signature.ECDSAP256KeyTemplate())
 	require.NoError(t, err)
 
-	sigPS, err := kh.Primitives()
+	sigPS, err := primitiveset.Primitives(kh)
 	require.NoError(t, err)
 
 	// try decrypt with invalid primitive as RAW prefix (type set fail)
@@ -467,7 +467,7 @@ func TestDecryptPrimitiveSetFail(t *testing.T) {
 	require.EqualError(t, err, "ecdh_factory: not a CompositeDecrypt primitive")
 
 	// try decrypt with valid primitiveset with raw prefix and a non raw prefix (decryption fail with valid type)
-	primitiveSet, err = validKH.Primitives()
+	primitiveSet, err = primitiveset.Primitives(validKH)
 	require.NoError(t, err)
 
 	decPrimitiveSet.ps.Entries[""] = []*primitiveset.Entry{primitiveSet.Primary}
