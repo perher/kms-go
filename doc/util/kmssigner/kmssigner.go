@@ -16,7 +16,7 @@ import (
 const (
 	p256Alg = "ES256"
 	p384Alg = "ES384"
-	p521Alg = "ES521"
+	p521Alg = "ES512"
 	edAlg   = "EdDSA"
 )
 

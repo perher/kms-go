@@ -46,12 +46,12 @@ func TestKMSSigner_Alg(t *testing.T) {
 		{
 			name:        "test ECDSA alg from P521 key type in DER format",
 			kmsKT:       kmsapi.ECDSAP521DER,
-			expectedAlg: p521Alg,
+			expectedAlg: "ES512",
 		},
 		{
 			name:        "test ECDSA alg from P521 key type in IEEE format",
 			kmsKT:       kmsapi.ECDSAP521IEEEP1363,
-			expectedAlg: p521Alg,
+			expectedAlg: "ES512",
 		},
 		{
 			name:        "test EdDSA alg from ed25519 key type",

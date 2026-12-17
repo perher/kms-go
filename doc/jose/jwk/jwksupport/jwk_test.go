@@ -120,7 +120,7 @@ func TestDecodeJWK(t *testing.T) {
 							"kid": "sample@sample.id",
 							"x": "AZi-AxJkB09qw8dBnNrz53xM-wER0Y5IYXSEWSTtzI5Sdv_5XijQn9z-vGz1pMdww-C75GdpAzp2ghejZJSxbAd6",
 							"y": "AZzRvW8NBytGNbF3dyNOMHB0DHCOzGp8oYBv_ZCyJbQUUnq-TYX7j8-PlKe9Ce5acxZzrcUKVtJ4I8JgI5x9oXIW",
-							"alg": "ES521"
+							"alg": "ES512"
 						}`,
 			},
 			{
