@@ -13,9 +13,9 @@ import (
 
 	"github.com/tink-crypto/tink-go/v2/subtle/random"
 
-	kmsapi "github.com/trustbloc/kms-go/spi/kms"
+	kmsapi "github.com/perher/kms-go/spi/kms"
 
-	"github.com/trustbloc/kms-go/kms"
+	"github.com/perher/kms-go/kms"
 )
 
 const maxKeyIDLen = 50

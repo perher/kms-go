@@ -16,7 +16,7 @@ import (
 	"github.com/tink-crypto/tink-go/v2/core/registry"
 	"github.com/tink-crypto/tink-go/v2/keyset"
 
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/aead"
+	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/aead"
 )
 
 func Example() {

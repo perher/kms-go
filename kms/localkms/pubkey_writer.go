@@ -22,13 +22,13 @@ import (
 	"github.com/tink-crypto/tink-go/v2/subtle"
 	"google.golang.org/protobuf/proto"
 
-	"github.com/trustbloc/kms-go/spi/kms"
+	"github.com/perher/kms-go/spi/kms"
 
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/composite/keyio"
-	bbspb "github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/proto/bbs_go_proto"
-	clpb "github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/proto/cl_go_proto"
-	secp256k1pb "github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/proto/secp256k1_go_proto"
-	secp256k1subtle "github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/secp256k1/subtle"
+	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/composite/keyio"
+	bbspb "github.com/perher/kms-go/crypto/tinkcrypto/primitive/proto/bbs_go_proto"
+	clpb "github.com/perher/kms-go/crypto/tinkcrypto/primitive/proto/cl_go_proto"
+	secp256k1pb "github.com/perher/kms-go/crypto/tinkcrypto/primitive/proto/secp256k1_go_proto"
+	secp256k1subtle "github.com/perher/kms-go/crypto/tinkcrypto/primitive/secp256k1/subtle"
 )
 
 const (

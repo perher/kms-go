@@ -18,8 +18,8 @@ import (
 	"github.com/tink-crypto/tink-go/v2/subtle"
 	"google.golang.org/protobuf/proto"
 
-	bbssubtle "github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/bbs/subtle"
-	bbspb "github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/proto/bbs_go_proto"
+	bbssubtle "github.com/perher/kms-go/crypto/tinkcrypto/primitive/bbs/subtle"
+	bbspb "github.com/perher/kms-go/crypto/tinkcrypto/primitive/proto/bbs_go_proto"
 )
 
 const (

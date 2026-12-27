@@ -9,8 +9,8 @@ package kmssigner
 import (
 	"strings"
 
-	"github.com/trustbloc/kms-go/spi/crypto"
-	"github.com/trustbloc/kms-go/spi/kms"
+	"github.com/perher/kms-go/spi/crypto"
+	"github.com/perher/kms-go/spi/kms"
 )
 
 const (

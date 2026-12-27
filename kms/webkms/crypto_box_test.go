@@ -21,9 +21,9 @@ import (
 	"github.com/tink-crypto/tink-go/v2/subtle/random"
 	"golang.org/x/crypto/nacl/box"
 
-	"github.com/trustbloc/kms-go/util/cryptoutil"
+	"github.com/perher/kms-go/util/cryptoutil"
 
-	mockkms "github.com/trustbloc/kms-go/mock/kms"
+	mockkms "github.com/perher/kms-go/mock/kms"
 )
 
 func TestNewRemoteCryptoBox(t *testing.T) {

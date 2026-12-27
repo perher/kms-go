@@ -10,7 +10,7 @@ import (
 	"encoding/json"
 	"errors"
 
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/composite"
+	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/composite"
 )
 
 // package subtle provides the core crypto primitives to be used by ECDH composite primitives. It is intended for

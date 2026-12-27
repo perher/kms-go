@@ -15,12 +15,12 @@ import (
 	"github.com/btcsuite/btcd/address/v2/base58"
 	commonpb "github.com/tink-crypto/tink-go/v2/proto/common_go_proto"
 
-	afgocrypto "github.com/trustbloc/kms-go/crypto"
-	"github.com/trustbloc/kms-go/doc/util/fingerprint"
-	"github.com/trustbloc/kms-go/doc/util/jwkkid"
+	afgocrypto "github.com/perher/kms-go/crypto"
+	"github.com/perher/kms-go/doc/util/fingerprint"
+	"github.com/perher/kms-go/doc/util/jwkkid"
 
-	cryptoapi "github.com/trustbloc/kms-go/spi/crypto"
-	"github.com/trustbloc/kms-go/spi/kms"
+	cryptoapi "github.com/perher/kms-go/spi/crypto"
+	"github.com/perher/kms-go/spi/kms"
 )
 
 // keyTypeCodecs maps kms.KeyType to did:key codec.

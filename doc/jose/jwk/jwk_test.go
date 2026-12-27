@@ -20,7 +20,7 @@ import (
 	"github.com/perher/bbs-signature-go/bbs12381g2pub"
 	"github.com/stretchr/testify/require"
 
-	"github.com/trustbloc/kms-go/spi/kms"
+	"github.com/perher/kms-go/spi/kms"
 )
 
 func TestDecodePublicKey(t *testing.T) {

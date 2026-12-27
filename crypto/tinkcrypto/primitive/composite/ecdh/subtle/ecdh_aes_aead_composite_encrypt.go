@@ -9,8 +9,8 @@ package subtle
 import (
 	"errors"
 
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/composite"
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/composite/api"
+	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/composite"
+	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/composite/api"
 )
 
 // ECDHAEADCompositeEncrypt is an instance of ECDH-ES encryption with Concat KDF

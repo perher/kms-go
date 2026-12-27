@@ -15,9 +15,9 @@ import (
 
 	"github.com/tink-crypto/tink-go/v2/subtle/random"
 
-	"github.com/trustbloc/kms-go/spi/secretlock"
+	"github.com/perher/kms-go/spi/secretlock"
 
-	cipherutil "github.com/trustbloc/kms-go/secretlock/local/internal/cipher"
+	cipherutil "github.com/perher/kms-go/secretlock/local/internal/cipher"
 )
 
 // package local provides a local secret lock service. The user must create a master key and store it

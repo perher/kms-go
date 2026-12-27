@@ -28,21 +28,21 @@ import (
 	tinkpb "github.com/tink-crypto/tink-go/v2/proto/tink_go_proto"
 	"github.com/tink-crypto/tink-go/v2/subtle"
 
-	mockstorage "github.com/trustbloc/kms-go/internal/mock/storage"
+	mockstorage "github.com/perher/kms-go/internal/mock/storage"
 
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto"
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/composite/ecdh"
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/composite/keyio"
-	ecdhpb "github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/proto/ecdh_aead_go_proto"
-	ariesjose "github.com/trustbloc/kms-go/doc/jose"
-	"github.com/trustbloc/kms-go/doc/jose/jwk"
-	resolver "github.com/trustbloc/kms-go/doc/jose/kidresolver"
-	"github.com/trustbloc/kms-go/doc/util/jwkkid"
-	"github.com/trustbloc/kms-go/doc/util/kmsdidkey"
-	mockkms "github.com/trustbloc/kms-go/mock/kms"
+	"github.com/perher/kms-go/crypto/tinkcrypto"
+	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/composite/ecdh"
+	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/composite/keyio"
+	ecdhpb "github.com/perher/kms-go/crypto/tinkcrypto/primitive/proto/ecdh_aead_go_proto"
+	ariesjose "github.com/perher/kms-go/doc/jose"
+	"github.com/perher/kms-go/doc/jose/jwk"
+	resolver "github.com/perher/kms-go/doc/jose/kidresolver"
+	"github.com/perher/kms-go/doc/util/jwkkid"
+	"github.com/perher/kms-go/doc/util/kmsdidkey"
+	mockkms "github.com/perher/kms-go/mock/kms"
 
-	cryptoapi "github.com/trustbloc/kms-go/spi/crypto"
-	"github.com/trustbloc/kms-go/spi/kms"
+	cryptoapi "github.com/perher/kms-go/spi/crypto"
+	"github.com/perher/kms-go/spi/kms"
 )
 
 // go-jose v4 requires explicit allow-lists of key and content encryption algorithms when parsing a JWE.

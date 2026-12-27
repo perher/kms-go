@@ -18,7 +18,7 @@ import (
 
 	"github.com/btcsuite/btcd/address/v2/base58"
 
-	"github.com/trustbloc/kms-go/doc/jose/jwk"
+	"github.com/perher/kms-go/doc/jose/jwk"
 )
 
 const (

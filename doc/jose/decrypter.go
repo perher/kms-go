@@ -16,16 +16,16 @@ import (
 
 	"github.com/tink-crypto/tink-go/v2/keyset"
 
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/composite"
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/composite/api"
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/composite/ecdh"
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/composite/keyio"
-	ecdhpb "github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/proto/ecdh_aead_go_proto"
-	"github.com/trustbloc/kms-go/doc/jose/jwk"
-	resolver "github.com/trustbloc/kms-go/doc/jose/kidresolver"
+	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/composite"
+	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/composite/api"
+	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/composite/ecdh"
+	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/composite/keyio"
+	ecdhpb "github.com/perher/kms-go/crypto/tinkcrypto/primitive/proto/ecdh_aead_go_proto"
+	"github.com/perher/kms-go/doc/jose/jwk"
+	resolver "github.com/perher/kms-go/doc/jose/kidresolver"
 
-	cryptoapi "github.com/trustbloc/kms-go/spi/crypto"
-	"github.com/trustbloc/kms-go/spi/kms"
+	cryptoapi "github.com/perher/kms-go/spi/crypto"
+	"github.com/perher/kms-go/spi/kms"
 )
 
 // Decrypter interface to Decrypt JWE messages.

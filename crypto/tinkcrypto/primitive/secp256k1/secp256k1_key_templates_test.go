@@ -14,7 +14,7 @@ import (
 	"github.com/tink-crypto/tink-go/v2/keyset"
 	tinkpb "github.com/tink-crypto/tink-go/v2/proto/tink_go_proto"
 
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/secp256k1"
+	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/secp256k1"
 )
 
 func TestKeyTemplates(t *testing.T) {

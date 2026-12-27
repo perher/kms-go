@@ -14,8 +14,8 @@ import (
 	"github.com/tink-crypto/tink-go/v2/core/registry"
 	"github.com/tink-crypto/tink-go/v2/keyset"
 
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/composite/api"
-	"github.com/trustbloc/kms-go/internal/primitiveset"
+	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/composite/api"
+	"github.com/perher/kms-go/internal/primitiveset"
 )
 
 // NewECDHDecrypt returns an CompositeDecrypt primitive from the given keyset handle.

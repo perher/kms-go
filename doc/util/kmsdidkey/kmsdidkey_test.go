@@ -13,16 +13,16 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	mockstorage "github.com/trustbloc/kms-go/internal/mock/storage"
+	mockstorage "github.com/perher/kms-go/internal/mock/storage"
 
-	"github.com/trustbloc/kms-go/kms"
-	"github.com/trustbloc/kms-go/kms/localkms"
-	"github.com/trustbloc/kms-go/secretlock/noop"
+	"github.com/perher/kms-go/kms"
+	"github.com/perher/kms-go/kms/localkms"
+	"github.com/perher/kms-go/secretlock/noop"
 
-	"github.com/trustbloc/kms-go/spi/crypto"
-	kmsapi "github.com/trustbloc/kms-go/spi/kms"
-	"github.com/trustbloc/kms-go/spi/secretlock"
-	"github.com/trustbloc/kms-go/spi/storage"
+	"github.com/perher/kms-go/spi/crypto"
+	kmsapi "github.com/perher/kms-go/spi/kms"
+	"github.com/perher/kms-go/spi/secretlock"
+	"github.com/perher/kms-go/spi/storage"
 )
 
 func TestBuildDIDKeyByKMSKeyType(t *testing.T) {

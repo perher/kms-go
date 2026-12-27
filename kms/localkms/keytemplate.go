@@ -17,11 +17,11 @@ import (
 	"github.com/tink-crypto/tink-go/v2/signature"
 	"google.golang.org/protobuf/proto"
 
-	"github.com/trustbloc/kms-go/spi/kms"
+	"github.com/perher/kms-go/spi/kms"
 
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/bbs"
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/composite/ecdh"
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/secp256k1"
+	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/bbs"
+	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/composite/ecdh"
+	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/secp256k1"
 )
 
 // nolint:gocyclo,funlen

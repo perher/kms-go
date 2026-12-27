@@ -9,10 +9,10 @@ package websuite
 import (
 	"net/http"
 
-	webcrypto "github.com/trustbloc/kms-go/crypto/webkms"
-	"github.com/trustbloc/kms-go/doc/jose/jwk"
-	"github.com/trustbloc/kms-go/kms/webkms"
-	wrapperapi "github.com/trustbloc/kms-go/wrapper/api"
+	webcrypto "github.com/perher/kms-go/crypto/webkms"
+	"github.com/perher/kms-go/doc/jose/jwk"
+	"github.com/perher/kms-go/kms/webkms"
+	wrapperapi "github.com/perher/kms-go/wrapper/api"
 )
 
 // NewWebCryptoSuite initializes an api.Suite using web kms and crypto

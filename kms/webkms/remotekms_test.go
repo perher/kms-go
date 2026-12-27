@@ -29,7 +29,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	kmsapi "github.com/trustbloc/kms-go/spi/kms"
+	kmsapi "github.com/perher/kms-go/spi/kms"
 )
 
 const (

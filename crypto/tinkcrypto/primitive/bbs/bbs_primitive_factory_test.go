@@ -23,9 +23,9 @@ import (
 	"github.com/tink-crypto/tink-go/v2/tink"
 	"google.golang.org/protobuf/proto"
 
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/bbs/api"
-	bbspb "github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/proto/bbs_go_proto"
-	"github.com/trustbloc/kms-go/internal/primitiveset"
+	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/bbs/api"
+	bbspb "github.com/perher/kms-go/crypto/tinkcrypto/primitive/proto/bbs_go_proto"
+	"github.com/perher/kms-go/internal/primitiveset"
 )
 
 //nolint:gocognit // test with many sub-cases

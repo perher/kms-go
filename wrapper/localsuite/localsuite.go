@@ -9,11 +9,11 @@ package localsuite
 import (
 	"fmt"
 
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto"
-	"github.com/trustbloc/kms-go/kms/localkms"
-	kmsapi "github.com/trustbloc/kms-go/spi/kms"
-	"github.com/trustbloc/kms-go/spi/secretlock"
-	"github.com/trustbloc/kms-go/wrapper/api"
+	"github.com/perher/kms-go/crypto/tinkcrypto"
+	"github.com/perher/kms-go/kms/localkms"
+	kmsapi "github.com/perher/kms-go/spi/kms"
+	"github.com/perher/kms-go/spi/secretlock"
+	"github.com/perher/kms-go/wrapper/api"
 )
 
 // NewLocalCryptoSuite initializes a wrapper.Suite using local kms and crypto
