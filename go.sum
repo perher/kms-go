@@ -26,8 +26,8 @@ github.com/hyperledger/fabric-amcl v0.0.0-20230602173724-9e02669dceb2 h1:B1Nt8hK
 github.com/hyperledger/fabric-amcl v0.0.0-20230602173724-9e02669dceb2/go.mod h1:X+DIyUsaTmalOpmpQfIvFZjKHQedrURQ5t4YqquX7lE=
 github.com/leanovate/gopter v0.2.11 h1:vRjThO1EKPb/1NsDXuDrzldR28RLkBflWYcU9CvzWu4=
 github.com/leanovate/gopter v0.2.11/go.mod h1:aK3tzZP/C+p1m3SPRE4SYZFGP7jjkuSI4f7Xvpt0S9c=
-github.com/perher/bbs-signature-go v1.1.0 h1:OGRif0dZB8gznpmjzQXoRHvk18j/EbrOceucf7HTfWs=
-github.com/perher/bbs-signature-go v1.1.0/go.mod h1:91vcplc+44gcaJgDuhpMfSCjc0hNaMLW0fPkIK3Ym0U=
+github.com/perher/bbs-signature-go v1.2.0 h1:vD7PHsQvRGv/OhC3ExjfX0nOvResrztjpnobw76KF8I=
+github.com/perher/bbs-signature-go v1.2.0/go.mod h1:jix/MS8rY4tZJhQrQQOktIxJuIMWi+ubjVt6Dk5NOC8=
 github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=
 github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
 github.com/teserakt-io/golang-ed25519 v0.0.0-20210104091850-3888c087a4c8 h1:RBkacARv7qY5laaXGlF4wFB/tk5rnthhPb8oIBGoagY=

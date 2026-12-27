@@ -14,10 +14,10 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/perher/bbs-signature-go/bbs12381g2pub"
 	"github.com/tink-crypto/tink-go/v2/aead"
 	"github.com/tink-crypto/tink-go/v2/keyset"
 	"github.com/tink-crypto/tink-go/v2/tink"
-	"github.com/trustbloc/bbs-signature-go/bbs12381g2pub"
 
 	kmsapi "github.com/trustbloc/kms-go/spi/kms"
 

@@ -7,7 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 package bbs
 
 import (
-	"github.com/trustbloc/bbs-signature-go/bbs12381g2pub"
+	"github.com/perher/bbs-signature-go/bbs12381g2pub"
 	"strings"
 	"testing"
 

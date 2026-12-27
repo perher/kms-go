@@ -11,8 +11,8 @@ import (
 	"crypto/sha256"
 	"testing"
 
+	bbs "github.com/perher/bbs-signature-go/bbs12381g2pub"
 	"github.com/stretchr/testify/require"
-	bbs "github.com/trustbloc/bbs-signature-go/bbs12381g2pub"
 )
 
 func TestBBSG2_Sign(t *testing.T) {
