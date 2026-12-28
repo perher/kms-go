@@ -11,7 +11,7 @@ import (
 	"github.com/btcsuite/btcd/address/v2/base58"
 	"github.com/stretchr/testify/require"
 
-	"github.com/trustbloc/kms-go/doc/util/fingerprint"
+	"github.com/perher/kms-go/doc/util/fingerprint"
 )
 
 func TestCreateDIDKey(t *testing.T) {

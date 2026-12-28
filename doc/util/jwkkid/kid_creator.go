@@ -16,14 +16,14 @@ import (
 	"fmt"
 	"math/big"
 
-	"github.com/trustbloc/kms-go/util/cryptoutil"
+	"github.com/perher/kms-go/util/cryptoutil"
 
-	"github.com/trustbloc/kms-go/spi/kms"
+	"github.com/perher/kms-go/spi/kms"
 
-	cryptoapi "github.com/trustbloc/kms-go/spi/crypto"
+	cryptoapi "github.com/perher/kms-go/spi/crypto"
 
-	"github.com/trustbloc/kms-go/doc/jose/jwk"
-	"github.com/trustbloc/kms-go/doc/jose/jwk/jwksupport"
+	"github.com/perher/kms-go/doc/jose/jwk"
+	"github.com/perher/kms-go/doc/jose/jwk/jwksupport"
 )
 
 var errInvalidKeyType = errors.New("key type is not supported")

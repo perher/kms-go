@@ -16,7 +16,7 @@ import (
 	josecipher "github.com/go-jose/go-jose/v4/cipher"
 	"github.com/stretchr/testify/require"
 
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/aead/subtle"
+	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/aead/subtle"
 )
 
 func TestNewAESCBCHMAC(t *testing.T) {

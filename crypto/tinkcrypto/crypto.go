@@ -21,11 +21,11 @@ import (
 	"github.com/tink-crypto/tink-go/v2/signature"
 	"golang.org/x/crypto/chacha20poly1305"
 
-	"github.com/trustbloc/kms-go/internal/primitiveset"
-	"github.com/trustbloc/kms-go/spi/crypto"
+	"github.com/perher/kms-go/internal/primitiveset"
+	"github.com/perher/kms-go/spi/crypto"
 
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/aead/subtle"
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/bbs"
+	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/aead/subtle"
+	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/bbs"
 )
 
 const (

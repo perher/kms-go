@@ -20,11 +20,11 @@ import (
 
 	"github.com/btcsuite/btcd/btcec/v2"
 	"github.com/go-jose/go-jose/v4"
-	"github.com/trustbloc/bbs-signature-go/bbs12381g2pub"
+	"github.com/perher/bbs-signature-go/bbs12381g2pub"
 	"golang.org/x/crypto/ed25519"
 
-	"github.com/trustbloc/kms-go/spi/kms"
-	"github.com/trustbloc/kms-go/util/cryptoutil"
+	"github.com/perher/kms-go/spi/kms"
+	"github.com/perher/kms-go/util/cryptoutil"
 )
 
 const (

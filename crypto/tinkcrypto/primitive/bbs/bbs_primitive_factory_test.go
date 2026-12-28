@@ -10,6 +10,7 @@ import (
 	"crypto/rand"
 	"testing"
 
+	"github.com/perher/bbs-signature-go/bbs12381g2pub"
 	"github.com/stretchr/testify/require"
 	"github.com/tink-crypto/tink-go/v2/core/cryptofmt"
 	"github.com/tink-crypto/tink-go/v2/keyset"
@@ -20,12 +21,11 @@ import (
 	"github.com/tink-crypto/tink-go/v2/testkeyset"
 	"github.com/tink-crypto/tink-go/v2/testutil"
 	"github.com/tink-crypto/tink-go/v2/tink"
-	"github.com/trustbloc/bbs-signature-go/bbs12381g2pub"
 	"google.golang.org/protobuf/proto"
 
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/bbs/api"
-	bbspb "github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/proto/bbs_go_proto"
-	"github.com/trustbloc/kms-go/internal/primitiveset"
+	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/bbs/api"
+	bbspb "github.com/perher/kms-go/crypto/tinkcrypto/primitive/proto/bbs_go_proto"
+	"github.com/perher/kms-go/internal/primitiveset"
 )
 
 //nolint:gocognit // test with many sub-cases

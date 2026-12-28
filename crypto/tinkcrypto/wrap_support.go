@@ -23,9 +23,9 @@ import (
 	hybrid "github.com/tink-crypto/tink-go/v2/hybrid/subtle"
 	"golang.org/x/crypto/chacha20poly1305"
 
-	"github.com/trustbloc/kms-go/util/cryptoutil"
+	"github.com/perher/kms-go/util/cryptoutil"
 
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/aead/subtle"
+	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/aead/subtle"
 )
 
 type keyWrapper interface {

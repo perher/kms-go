@@ -34,14 +34,14 @@ import (
 	"github.com/tink-crypto/tink-go/v2/subtle/random"
 	"golang.org/x/crypto/chacha20poly1305"
 
-	"github.com/trustbloc/kms-go/internal/primitiveset"
-	cryptoapi "github.com/trustbloc/kms-go/spi/crypto"
+	"github.com/perher/kms-go/internal/primitiveset"
+	cryptoapi "github.com/perher/kms-go/spi/crypto"
 
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto"
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/bbs"
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/composite/ecdh"
-	"github.com/trustbloc/kms-go/kms/localkms"
-	webkmsimpl "github.com/trustbloc/kms-go/kms/webkms"
+	"github.com/perher/kms-go/crypto/tinkcrypto"
+	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/bbs"
+	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/composite/ecdh"
+	"github.com/perher/kms-go/kms/localkms"
+	webkmsimpl "github.com/perher/kms-go/kms/webkms"
 )
 
 const (

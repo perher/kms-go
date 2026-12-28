@@ -14,7 +14,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/tink-crypto/tink-go/v2/subtle/random"
 
-	subtleSignature "github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/secp256k1/subtle"
+	subtleSignature "github.com/perher/kms-go/crypto/tinkcrypto/primitive/secp256k1/subtle"
 )
 
 func TestSignVerify(t *testing.T) {

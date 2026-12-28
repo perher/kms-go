@@ -26,16 +26,16 @@ import (
 	"github.com/tink-crypto/tink-go/v2/subtle/random"
 	"golang.org/x/crypto/curve25519"
 
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto"
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/aead/subtle"
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/composite"
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/composite/api"
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/composite/ecdh"
-	ecdhpb "github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/proto/ecdh_aead_go_proto"
-	"github.com/trustbloc/kms-go/doc/jose/jwk"
-	"github.com/trustbloc/kms-go/util/cryptoutil"
+	"github.com/perher/kms-go/crypto/tinkcrypto"
+	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/aead/subtle"
+	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/composite"
+	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/composite/api"
+	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/composite/ecdh"
+	ecdhpb "github.com/perher/kms-go/crypto/tinkcrypto/primitive/proto/ecdh_aead_go_proto"
+	"github.com/perher/kms-go/doc/jose/jwk"
+	"github.com/perher/kms-go/util/cryptoutil"
 
-	cryptoapi "github.com/trustbloc/kms-go/spi/crypto"
+	cryptoapi "github.com/perher/kms-go/spi/crypto"
 )
 
 // okpKty is the JWK key type of X25519 (OKP) keys.

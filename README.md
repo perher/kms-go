@@ -1,14 +1,14 @@
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://raw.githubusercontent.com/trustbloc/kms-crypto-go/main/LICENSE)
-[![Release](https://img.shields.io/github/release/trustbloc/kms-crypto-go.svg?style=flat-square)](https://github.com/trustbloc/kms-crypto-go/releases/latest)
-[![Godocs](https://img.shields.io/badge/godoc-reference-blue.svg)](https://godoc.org/github.com/trustbloc/kms-crypto-go)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://raw.githubusercontent.com/perher/kms-go/main/LICENSE)
+[![Release](https://img.shields.io/github/release/perher/kms-go.svg?style=flat-square)](https://github.com/perher/kms-go/releases/latest)
+[![Godocs](https://img.shields.io/badge/godoc-reference-blue.svg)](https://godoc.org/github.com/perher/kms-go)
 
-[![Build Status](https://github.com/trustbloc/kms-crypto-go/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/trustbloc/kms-crypto-go/actions/workflows/build.yml)
-[![Go Report Card](https://goreportcard.com/badge/github.com/trustbloc/kms-crypto-go)](https://goreportcard.com/report/github.com/trustbloc/kms-crypto-go)
+[![Build Status](https://github.com/perher/kms-go/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/perher/kms-go/actions/workflows/build.yml)
+[![Go Report Card](https://goreportcard.com/badge/github.com/perher/kms-go)](https://goreportcard.com/report/github.com/perher/kms-go)
 
 
-# TrustBloc KMS Go Library
+# KMS Go Library
 
-The TrustBloc KMS Go repo contains APIs for Key Management Services (KMS) and Crypto functions.
+The KMS Go repo contains APIs for Key Management Services (KMS) and Crypto functions.
 
 The Key Management Service(KMS) module has the following implementations.
 - LocalKMS: Go KMS implementation to use API consumer-specified storage provider

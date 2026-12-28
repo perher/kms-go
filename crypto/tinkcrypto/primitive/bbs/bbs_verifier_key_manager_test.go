@@ -7,16 +7,17 @@ SPDX-License-Identifier: Apache-2.0
 package bbs
 
 import (
-	"github.com/trustbloc/bbs-signature-go/bbs12381g2pub"
 	"strings"
 	"testing"
+
+	"github.com/perher/bbs-signature-go/bbs12381g2pub"
 
 	"github.com/stretchr/testify/require"
 	commonpb "github.com/tink-crypto/tink-go/v2/proto/common_go_proto"
 	"github.com/tink-crypto/tink-go/v2/subtle"
 	"google.golang.org/protobuf/proto"
 
-	bbspb "github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/proto/bbs_go_proto"
+	bbspb "github.com/perher/kms-go/crypto/tinkcrypto/primitive/proto/bbs_go_proto"
 )
 
 func TestVerifierKeyManager_Primitive(t *testing.T) {

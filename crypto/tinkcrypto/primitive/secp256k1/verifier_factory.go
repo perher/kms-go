@@ -16,7 +16,7 @@ import (
 	tinkpb "github.com/tink-crypto/tink-go/v2/proto/tink_go_proto"
 	"github.com/tink-crypto/tink-go/v2/tink"
 
-	"github.com/trustbloc/kms-go/internal/primitiveset"
+	"github.com/perher/kms-go/internal/primitiveset"
 )
 
 // NewVerifier returns a Verifier primitive from the given keyset handle.

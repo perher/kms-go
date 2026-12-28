@@ -20,12 +20,12 @@ import (
 	"golang.org/x/crypto/nacl/box"
 	"google.golang.org/protobuf/proto"
 
-	"github.com/trustbloc/kms-go/doc/util/jwkkid"
-	"github.com/trustbloc/kms-go/kms/localkms/internal/keywrapper"
-	"github.com/trustbloc/kms-go/secretlock/noop"
-	"github.com/trustbloc/kms-go/util/cryptoutil"
+	"github.com/perher/kms-go/doc/util/jwkkid"
+	"github.com/perher/kms-go/kms/localkms/internal/keywrapper"
+	"github.com/perher/kms-go/secretlock/noop"
+	"github.com/perher/kms-go/util/cryptoutil"
 
-	"github.com/trustbloc/kms-go/spi/kms"
+	"github.com/perher/kms-go/spi/kms"
 )
 
 // TODO: move CryptoBox out of the KMS package.

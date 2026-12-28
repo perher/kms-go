@@ -22,8 +22,8 @@ SPDX-License-Identifier: Apache-2.0
 //
 //	     "github.com/tink-crypto/tink-go/v2/keyset"
 //
-//	     "github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/composite"
-//	     "github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/composite/ecdh"
+//	     "github.com/perher/kms-go/crypto/tinkcrypto/primitive/composite"
+//	     "github.com/perher/kms-go/crypto/tinkcrypto/primitive/composite/ecdh"
 //	 )
 //
 //	 func main() {

@@ -11,15 +11,15 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/perher/bbs-signature-go/bbs12381g2pub"
 	"github.com/tink-crypto/tink-go/v2/keyset"
 	commonpb "github.com/tink-crypto/tink-go/v2/proto/common_go_proto"
 	tinkpb "github.com/tink-crypto/tink-go/v2/proto/tink_go_proto"
 	"github.com/tink-crypto/tink-go/v2/subtle"
-	"github.com/trustbloc/bbs-signature-go/bbs12381g2pub"
 	"google.golang.org/protobuf/proto"
 
-	bbssubtle "github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/bbs/subtle"
-	bbspb "github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/proto/bbs_go_proto"
+	bbssubtle "github.com/perher/kms-go/crypto/tinkcrypto/primitive/bbs/subtle"
+	bbspb "github.com/perher/kms-go/crypto/tinkcrypto/primitive/proto/bbs_go_proto"
 )
 
 const (

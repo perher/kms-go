@@ -6,8 +6,8 @@ SPDX-License-Identifier: Apache-2.0
 package localsuite
 
 import (
-	"github.com/trustbloc/kms-go/doc/jose/jwk"
-	wrapperapi "github.com/trustbloc/kms-go/wrapper/api"
+	"github.com/perher/kms-go/doc/jose/jwk"
+	wrapperapi "github.com/perher/kms-go/wrapper/api"
 )
 
 type suiteImpl struct {

@@ -15,8 +15,8 @@ import (
 	"github.com/tink-crypto/tink-go/v2/keyset"
 	tinkpb "github.com/tink-crypto/tink-go/v2/proto/tink_go_proto"
 
-	bbsapi "github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/bbs/api"
-	"github.com/trustbloc/kms-go/internal/primitiveset"
+	bbsapi "github.com/perher/kms-go/crypto/tinkcrypto/primitive/bbs/api"
+	"github.com/perher/kms-go/internal/primitiveset"
 )
 
 // NewSigner returns a BBS Signer primitive from the given keyset handle.

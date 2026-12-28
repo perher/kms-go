@@ -15,7 +15,7 @@ import (
 	tinkpb "github.com/tink-crypto/tink-go/v2/proto/tink_go_proto"
 	"github.com/tink-crypto/tink-go/v2/subtle/random"
 
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/aead/subtle"
+	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/aead/subtle"
 )
 
 func TestECDHESKeyTemplateSuccess(t *testing.T) {

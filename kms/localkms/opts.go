@@ -7,9 +7,9 @@
 package localkms
 
 import (
+	kmsapi "github.com/perher/kms-go/spi/kms"
+	"github.com/perher/kms-go/spi/secretlock"
 	"github.com/tink-crypto/tink-go/v2/tink"
-	kmsapi "github.com/trustbloc/kms-go/spi/kms"
-	"github.com/trustbloc/kms-go/spi/secretlock"
 )
 
 type kmsOpts struct {

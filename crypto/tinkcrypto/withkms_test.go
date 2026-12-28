@@ -11,17 +11,17 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	mockstorage "github.com/trustbloc/kms-go/internal/mock/storage"
+	mockstorage "github.com/perher/kms-go/internal/mock/storage"
 
-	kmsapi "github.com/trustbloc/kms-go/spi/kms"
+	kmsapi "github.com/perher/kms-go/spi/kms"
 
-	"github.com/trustbloc/kms-go/spi/secretlock"
+	"github.com/perher/kms-go/spi/secretlock"
 
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto"
-	"github.com/trustbloc/kms-go/doc/util/jwkkid"
-	"github.com/trustbloc/kms-go/kms"
-	"github.com/trustbloc/kms-go/kms/localkms"
-	"github.com/trustbloc/kms-go/secretlock/noop"
+	"github.com/perher/kms-go/crypto/tinkcrypto"
+	"github.com/perher/kms-go/doc/util/jwkkid"
+	"github.com/perher/kms-go/kms"
+	"github.com/perher/kms-go/kms/localkms"
+	"github.com/perher/kms-go/secretlock/noop"
 )
 
 type kmsProvider struct {

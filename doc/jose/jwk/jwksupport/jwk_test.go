@@ -24,13 +24,13 @@ import (
 
 	"github.com/btcsuite/btcd/btcec/v2"
 	"github.com/go-jose/go-jose/v4"
+	"github.com/perher/bbs-signature-go/bbs12381g2pub"
 	"github.com/stretchr/testify/require"
-	"github.com/trustbloc/bbs-signature-go/bbs12381g2pub"
 
-	"github.com/trustbloc/kms-go/doc/jose/jwk"
-	cryptoapi "github.com/trustbloc/kms-go/spi/crypto"
-	"github.com/trustbloc/kms-go/spi/kms"
-	"github.com/trustbloc/kms-go/util/cryptoutil"
+	"github.com/perher/kms-go/doc/jose/jwk"
+	cryptoapi "github.com/perher/kms-go/spi/crypto"
+	"github.com/perher/kms-go/spi/kms"
+	"github.com/perher/kms-go/util/cryptoutil"
 )
 
 func TestDecodeJWK(t *testing.T) {

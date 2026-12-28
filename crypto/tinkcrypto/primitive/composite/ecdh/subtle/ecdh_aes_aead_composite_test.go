@@ -21,8 +21,8 @@ import (
 	"github.com/tink-crypto/tink-go/v2/subtle/random"
 	"github.com/tink-crypto/tink-go/v2/tink"
 
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/composite"
-	"github.com/trustbloc/kms-go/internal/primitiveset"
+	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/composite"
+	"github.com/perher/kms-go/internal/primitiveset"
 )
 
 func TestEncryptDecrypt(t *testing.T) {

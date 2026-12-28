@@ -22,10 +22,10 @@ import (
 	"github.com/bluele/gcache"
 	"github.com/tink-crypto/tink-go/v2/keyset"
 
-	cryptoapi "github.com/trustbloc/kms-go/spi/crypto"
+	cryptoapi "github.com/perher/kms-go/spi/crypto"
 
-	"github.com/trustbloc/kms-go/crypto/tinkcrypto/primitive/composite/keyio"
-	webkmsimpl "github.com/trustbloc/kms-go/kms/webkms"
+	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/composite/keyio"
+	webkmsimpl "github.com/perher/kms-go/kms/webkms"
 )
 
 const (

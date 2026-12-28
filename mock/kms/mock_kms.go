@@ -15,11 +15,11 @@ import (
 	"github.com/tink-crypto/tink-go/v2/testutil"
 	"google.golang.org/protobuf/proto"
 
-	kmsservice "github.com/trustbloc/kms-go/kms"
+	kmsservice "github.com/perher/kms-go/kms"
 
-	"github.com/trustbloc/kms-go/spi/kms"
-	"github.com/trustbloc/kms-go/spi/secretlock"
-	"github.com/trustbloc/kms-go/spi/storage"
+	"github.com/perher/kms-go/spi/kms"
+	"github.com/perher/kms-go/spi/secretlock"
+	"github.com/perher/kms-go/spi/storage"
 )
 
 // KeyManager mocks a local Key Management Service + ExportableKeyManager.

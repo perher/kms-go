@@ -12,11 +12,11 @@ import (
 	"testing"
 
 	"github.com/go-jose/go-jose/v4"
+	"github.com/perher/kms-go/doc/jose/jwk"
+	mockcrypto "github.com/perher/kms-go/mock/crypto"
+	mockkms "github.com/perher/kms-go/mock/kms"
+	kmsapi "github.com/perher/kms-go/spi/kms"
 	"github.com/stretchr/testify/require"
-	"github.com/trustbloc/kms-go/doc/jose/jwk"
-	mockcrypto "github.com/trustbloc/kms-go/mock/crypto"
-	mockkms "github.com/trustbloc/kms-go/mock/kms"
-	kmsapi "github.com/trustbloc/kms-go/spi/kms"
 )
 
 func TestKMSCrypto_Create(t *testing.T) {
