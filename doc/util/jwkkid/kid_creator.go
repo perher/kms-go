@@ -29,7 +29,7 @@ import (
 var errInvalidKeyType = errors.New("key type is not supported")
 
 // CreateKID creates a KID value based on the marshalled keyBytes of type kt. This function should be called for
-// asymmetric public keys only (ECDSA DER or IEEE-P1363, ED25519, X25519, BLS12381G2).
+// asymmetric public keys only (ECDSA DER or IEEE-P1363, ED25519, X25519).
 // returns:
 //   - base64 raw (no padding) URL encoded KID
 //   - error in case of error
@@ -48,13 +48,6 @@ func CreateKID(keyBytes []byte, kt kms.KeyType) (string, error) {
 		}
 
 		return x25519KID, nil
-	case kms.BLS12381G2Type: // BBS+ as JWK thumbprint.
-		bbsKID, err := createBLS12381G2KID(keyBytes)
-		if err != nil {
-			return "", fmt.Errorf("createKID: %w", err)
-		}
-
-		return bbsKID, nil
 	case kms.ECDSASecp256k1TypeDER, kms.ECDSASecp256k1TypeIEEEP1363:
 		secp256k1KID, err := secp256k1Thumbprint(keyBytes, kt)
 		if err != nil {
@@ -180,7 +173,7 @@ func BuildJWK(keyBytes []byte, kt kms.KeyType) (*jwk.JWK, error) { //nolint: goc
 		kms.ECDSAP256TypeIEEEP1363, kms.ECDSAP384TypeIEEEP1363, kms.ECDSAP521TypeIEEEP1363,
 		kms.NISTP256ECDHKWType, kms.NISTP384ECDHKWType, kms.NISTP521ECDHKWType,
 		kms.ECDSASecp256k1DER, kms.ECDSASecp256k1IEEEP1363,
-		kms.ED25519Type, kms.X25519ECDHKWType, kms.BLS12381G2Type:
+		kms.ED25519Type, kms.X25519ECDHKWType:
 		return jwksupport.PubKeyBytesToJWK(keyBytes, kt)
 	default:
 		return nil, fmt.Errorf("buildJWK: %w: '%s'", errInvalidKeyType, kt)
@@ -227,28 +220,6 @@ func buildX25519JWK(keyBytes []byte) (string, error) {
 	j := fmt.Sprintf(x25519ThumbprintTemplate, base64.RawURLEncoding.EncodeToString(x25519RawKey))
 
 	return j, nil
-}
-
-func createBLS12381G2KID(keyBytes []byte) (string, error) {
-	const (
-		bls12381g2ThumbprintTemplate = `{"crv":"Bls12381g2","kty":"OKP","x":"%s"}`
-		// Default BLS 12-381 public key length in G2 field.
-		bls12381G2PublicKeyLen = 96
-	)
-
-	lenKey := len(keyBytes)
-
-	if lenKey > bls12381G2PublicKeyLen {
-		return "", errors.New("invalid BBS+ key")
-	}
-
-	bbsRawKey := leftPad(keyBytes, bls12381G2PublicKeyLen)
-
-	j := fmt.Sprintf(bls12381g2ThumbprintTemplate, base64.RawURLEncoding.EncodeToString(bbsRawKey))
-
-	thumbprint := sha256Sum(j)
-
-	return base64.RawURLEncoding.EncodeToString(thumbprint), nil
 }
 
 func sha256Sum(j string) []byte {

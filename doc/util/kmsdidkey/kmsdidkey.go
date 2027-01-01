@@ -28,7 +28,6 @@ import (
 var keyTypeCodecs = map[kms.KeyType]uint64{
 	// signing keys
 	kms.ED25519Type:            fingerprint.ED25519PubKeyMultiCodec,
-	kms.BLS12381G2Type:         fingerprint.BLS12381g2PubKeyMultiCodec,
 	kms.ECDSAP256TypeIEEEP1363: fingerprint.P256PubKeyMultiCodec,
 	kms.ECDSAP256TypeDER:       fingerprint.P256PubKeyMultiCodec,
 	kms.ECDSAP384TypeIEEEP1363: fingerprint.P384PubKeyMultiCodec,

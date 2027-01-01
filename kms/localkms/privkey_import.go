@@ -13,7 +13,6 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/perher/bbs-signature-go/bbs12381g2pub"
 	"github.com/tink-crypto/tink-go/v2/keyset"
 	commonpb "github.com/tink-crypto/tink-go/v2/proto/common_go_proto"
 	ecdsapb "github.com/tink-crypto/tink-go/v2/proto/ecdsa_go_proto"
@@ -24,7 +23,6 @@ import (
 	"github.com/perher/kms-go/spi/kms"
 
 	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/composite/ecdh"
-	bbspb "github.com/perher/kms-go/crypto/tinkcrypto/primitive/proto/bbs_go_proto"
 	clpb "github.com/perher/kms-go/crypto/tinkcrypto/primitive/proto/cl_go_proto"
 	ecdhpb "github.com/perher/kms-go/crypto/tinkcrypto/primitive/proto/ecdh_aead_go_proto"
 	secp256k1pb "github.com/perher/kms-go/crypto/tinkcrypto/primitive/proto/secp256k1_go_proto"
@@ -33,7 +31,6 @@ import (
 const (
 	ecdsaSignerTypeURL           = "type.googleapis.com/google.crypto.tink.EcdsaPrivateKey"
 	ed25519SignerTypeURL         = "type.googleapis.com/google.crypto.tink.Ed25519PrivateKey"
-	bbsSignerKeyTypeURL          = "type.hyperledger.org/hyperledger.aries.crypto.tink.BBSPrivateKey"
 	secp256k1SignerTypeURL       = "type.googleapis.com/google.crypto.tink.secp256k1PrivateKey"
 	nistpECDHKWPrivateKeyTypeURL = "type.hyperledger.org/hyperledger.aries.crypto.tink.NistPEcdhKwPrivateKey"
 )
@@ -216,31 +213,6 @@ func (l *LocalKMS) importEd25519Key(privKey ed25519.PrivateKey, kt kms.KeyType,
 	return l.importKeySet(ks, opts...)
 }
 
-func (l *LocalKMS) importBBSKey(privKey *bbs12381g2pub.PrivateKey, kt kms.KeyType,
-	opts ...kms.PrivateKeyOpts) (string, *keyset.Handle, error) {
-	if privKey == nil {
-		return "", nil, errors.New("import private BBS+ key failed: private key is nil")
-	}
-
-	if kt != kms.BLS12381G2Type {
-		return "", nil, errors.New("import private BBS+ key failed: invalid key type")
-	}
-
-	privKeyProto, err := newProtoBBSPrivateKey(privKey, kt)
-	if err != nil {
-		return "", nil, fmt.Errorf("import private BBS+ key failed: %w", err)
-	}
-
-	mKeyValue, err := proto.Marshal(privKeyProto)
-	if err != nil {
-		return "", nil, fmt.Errorf("import private BBS+ key failed: %w", err)
-	}
-
-	ks := newKeySet(bbsSignerKeyTypeURL, mKeyValue, tinkpb.KeyData_ASYMMETRIC_PRIVATE)
-
-	return l.importKeySet(ks, opts...)
-}
-
 func validECPrivateKey(privateKey *ecdsa.PrivateKey) error {
 	if privateKey == nil {
 		return errors.New("private key is nil")
@@ -296,44 +268,6 @@ func newProtoEd25519PrivateKey(privateKey ed25519.PrivateKey) (*ed25519pb.Ed2551
 		PublicKey: publicProto,
 		KeyValue:  privateKey.Seed(),
 	}, nil
-}
-
-func newProtoBBSPrivateKey(privateKey *bbs12381g2pub.PrivateKey, kt kms.KeyType) (*bbspb.BBSPrivateKey, error) {
-	publicKey := privateKey.PublicKey()
-
-	pubKeyBytes, err := publicKey.Marshal()
-	if err != nil {
-		return nil, err
-	}
-
-	publicProto := &bbspb.BBSPublicKey{
-		Version:  0,
-		Params:   buidBBSParams(kt),
-		KeyValue: pubKeyBytes,
-	}
-
-	privKeyBytes, err := privateKey.Marshal()
-	if err != nil {
-		return nil, err
-	}
-
-	return &bbspb.BBSPrivateKey{
-		Version:   0,
-		PublicKey: publicProto,
-		KeyValue:  privKeyBytes,
-	}, nil
-}
-
-func buidBBSParams(kt kms.KeyType) *bbspb.BBSParams {
-	if kt == kms.BLS12381G2Type {
-		return &bbspb.BBSParams{
-			HashType: commonpb.HashType_SHA256,
-			Curve:    bbspb.BBSCurveType_BLS12_381,
-			Group:    bbspb.GroupField_G2,
-		}
-	}
-
-	return nil
 }
 
 func buidCLCredDefParams(kt kms.KeyType, opts ...kms.KeyOpts) *clpb.CLCredDefParams {

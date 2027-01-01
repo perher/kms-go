@@ -62,15 +62,6 @@ func (k *kmsCrypto) Sign(msg []byte, pub *jwk.JWK) ([]byte, error) {
 	return k.cr.Sign(msg, kh)
 }
 
-func (k *kmsCrypto) SignMulti(msgs [][]byte, pub *jwk.JWK) ([]byte, error) {
-	kh, err := k.km.Get(pub.KeyID)
-	if err != nil {
-		return nil, err
-	}
-
-	return k.cr.SignMulti(msgs, kh)
-}
-
 func (k *kmsCrypto) Verify(sig, msg []byte, pub *jwk.JWK) error {
 	kh, err := k.km.Get(pub.KeyID)
 	if err != nil {
@@ -104,12 +95,4 @@ func (k *kmsCrypto) FixedKeyCrypto(pub *jwk.JWK) (wrapperapi.FixedKeyCrypto, err
 
 func (k *kmsCrypto) FixedKeySigner(pub *jwk.JWK) (wrapperapi.FixedKeySigner, error) {
 	return makeFixedKey(pub.KeyID, k.km, k.cr)
-}
-
-func (k *kmsCrypto) FixedKeyMultiSigner(pub *jwk.JWK) (wrapperapi.FixedKeyMultiSigner, error) {
-	return makeFixedKey(pub.KeyID, k.km, k.cr)
-}
-
-func (k *kmsCrypto) FixedMultiSignerGivenKID(kid string) (wrapperapi.FixedKeyMultiSigner, error) {
-	return makeFixedKey(kid, k.km, k.cr)
 }

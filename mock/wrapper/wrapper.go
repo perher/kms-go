@@ -53,11 +53,6 @@ func (m *MockKMSCrypto) Sign(msg []byte, pub *jwk.JWK) ([]byte, error) {
 	return m.SignVal, m.SignErr
 }
 
-// SignMulti mock.
-func (m *MockKMSCrypto) SignMulti(msgs [][]byte, pub *jwk.JWK) ([]byte, error) {
-	return m.SignVal, m.SignErr
-}
-
 // Verify mock.
 func (m *MockKMSCrypto) Verify(sig, msg []byte, pub *jwk.JWK) error {
 	return m.VerifyErr
@@ -80,16 +75,6 @@ func (m *MockKMSCrypto) FixedKeyCrypto(pub *jwk.JWK) (wrapperapi.FixedKeyCrypto,
 
 // FixedKeySigner mock.
 func (m *MockKMSCrypto) FixedKeySigner(pub *jwk.JWK) (wrapperapi.FixedKeySigner, error) {
-	return makeMockFixedKey(m)
-}
-
-// FixedMultiSignerGivenKID mock.
-func (m *MockKMSCrypto) FixedMultiSignerGivenKID(kid string) (wrapperapi.FixedKeyMultiSigner, error) {
-	return makeMockFixedKey(m)
-}
-
-// FixedKeyMultiSigner mock.
-func (m *MockKMSCrypto) FixedKeyMultiSigner(pub *jwk.JWK) (wrapperapi.FixedKeyMultiSigner, error) {
 	return makeMockFixedKey(m)
 }
 
@@ -118,16 +103,9 @@ func (m *MockFixedKeyCrypto) Sign(msg []byte) ([]byte, error) {
 	return m.SignVal, m.SignErr
 }
 
-// SignMulti mock.
-func (m *MockFixedKeyCrypto) SignMulti(msgs [][]byte) ([]byte, error) {
-	return m.SignVal, m.SignErr
-}
-
 // Verify mock.
 func (m *MockFixedKeyCrypto) Verify(sig, msg []byte) error {
 	return m.VerifyErr
 }
-
-var _ wrapperapi.KMSCryptoMultiSigner = &MockKMSCrypto{}
 
 var _ wrapperapi.KMSCrypto = &MockKMSCrypto{}

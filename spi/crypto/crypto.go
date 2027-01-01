@@ -7,10 +7,6 @@ SPDX-License-Identifier: Apache-2.0
 
 // Package crypto contains the Crypto interface to be used by the framework.
 // It will be created via Options creation in pkg/framework/context.Provider.
-// BBS+ signature scheme is not included in the main Crypto interface.
-// It is defined separately under the primitive sub-package including its implementation which should not be referenced
-// directly. It is accessible via the framework's KMS BBS+ keys and tinkcrypto's bbs package's Signer and Verifier
-// primitives or via webkms for remote KMS BBS+ signing.
 package crypto
 
 // Crypto interface provides all crypto operations needed in the Aries framework.
@@ -62,28 +58,6 @@ type Crypto interface {
 	// 		unwrapped key in raw bytes
 	// 		error in case of errors
 	UnwrapKey(recWK *RecipientWrappedKey, kh any, opts ...WrapKeyOpts) ([]byte, error)
-	// SignMulti will create a signature of messages using a matching signing primitive found in kh key handle of a
-	// private key.
-	// returns:
-	// 		signature in []byte
-	//		error in case of errors
-	SignMulti(messages [][]byte, kh any) ([]byte, error)
-	// VerifyMulti will verify a signature of messages using a matching signing primitive found in kh key handle of a
-	// public key.
-	// returns:
-	// 		error in case of errors or nil if signature verification was successful
-	VerifyMulti(messages [][]byte, signature []byte, kh any) error
-	// VerifyProof will verify a signature proof (generated e.g. by Verifier's DeriveProof() call) for revealedMessages
-	// using a matching signing primitive found in kh key handle of a public key.
-	// returns:
-	// 		error in case of errors or nil if signature proof verification was successful
-	VerifyProof(revealedMessages [][]byte, proof, nonce []byte, kh any) error
-	// DeriveProof will create a signature proof for a list of revealed messages using BBS signature (can be built using
-	// a Signer's SignMulti() call) and a matching signing primitive found in kh key handle of a public key.
-	// returns:
-	// 		signature proof in []byte
-	//		error in case of errors
-	DeriveProof(messages [][]byte, bbsSignature, nonce []byte, revealedIndexes []int, kh any) ([]byte, error)
 }
 
 // RecipientWrappedKey contains recipient key material required to unwrap CEK.

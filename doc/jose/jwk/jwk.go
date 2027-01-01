@@ -20,7 +20,6 @@ import (
 
 	"github.com/btcsuite/btcd/btcec/v2"
 	"github.com/go-jose/go-jose/v4"
-	"github.com/perher/bbs-signature-go/bbs12381g2pub"
 	"golang.org/x/crypto/ed25519"
 
 	"github.com/perher/kms-go/spi/kms"
@@ -28,17 +27,14 @@ import (
 )
 
 const (
-	secp256k1Alg   = "ES256K"
-	secp256k1Crv   = "secp256k1"
-	secp256k1Size  = 32
-	bitsPerByte    = 8
-	ecKty          = "EC"
-	okpKty         = "OKP"
-	x25519Crv      = "X25519"
-	ed25519Crv     = "Ed25519"
-	bls12381G2Crv  = "BLS12381_G2"
-	bls12381G2Size = 96
-	blsComprPrivSz = 32
+	secp256k1Alg  = "ES256K"
+	secp256k1Crv  = "secp256k1"
+	secp256k1Size = 32
+	bitsPerByte   = 8
+	ecKty         = "EC"
+	okpKty        = "OKP"
+	x25519Crv     = "X25519"
+	ed25519Crv    = "Ed25519"
 
 	// secp256k1PubKeyUncompressed is the SEC1 prefix byte of an uncompressed public key.
 	secp256k1PubKeyUncompressed = 0x04
@@ -56,15 +52,6 @@ type JWK struct {
 // Note: the Public() member function is in go-jose, this means keys not supported by go-jose are not supported using
 // j.Public(). Instead use this function to get the public raw bytes.
 func (j *JWK) PublicKeyBytes() ([]byte, error) { //nolint:gocyclo
-	if j.isBLS12381G2() {
-		switch bbsKey := j.Key.(type) {
-		case *bbs12381g2pub.PrivateKey:
-			return bbsKey.PublicKey().Marshal()
-		case *bbs12381g2pub.PublicKey:
-			return bbsKey.Marshal()
-		}
-	}
-
 	if j.isX25519() {
 		x25519Key, ok := j.Key.([]byte)
 		if !ok {
@@ -122,13 +109,6 @@ func (j *JWK) UnmarshalJSON(jwkBytes []byte) error {
 		}
 
 		*j = *jwk
-	} else if isBLS12381G2(key.Kty, key.Crv) {
-		jwk, err := unmarshalBLS12381G2(&key)
-		if err != nil {
-			return fmt.Errorf("unable to read BBS+ JWE: %w", err)
-		}
-
-		*j = *jwk
 	} else if isX25519(key.Kty, key.Crv) {
 		jwk, err := unmarshalX25519(&key)
 		if err != nil {
@@ -163,10 +143,6 @@ func (j *JWK) MarshalJSON() ([]byte, error) {
 		return marshalX25519(j)
 	}
 
-	if j.isBLS12381G2() {
-		return marshalBLS12381G2(j)
-	}
-
 	return (&j.JSONWebKey).MarshalJSON()
 }
 
@@ -175,8 +151,6 @@ func (j *JWK) KeyType() (kms.KeyType, error) {
 	switch key := j.Key.(type) {
 	case ed25519.PublicKey, ed25519.PrivateKey:
 		return kms.ED25519Type, nil
-	case *bbs12381g2pub.PublicKey, *bbs12381g2pub.PrivateKey:
-		return kms.BLS12381G2Type, nil
 	case *ecdsa.PublicKey:
 		return ecdsaPubKeyType(key)
 	case *ecdsa.PrivateKey:
@@ -221,15 +195,6 @@ func (j *JWK) isX25519() bool {
 	}
 }
 
-func (j *JWK) isBLS12381G2() bool {
-	switch j.Key.(type) {
-	case *bbs12381g2pub.PublicKey, *bbs12381g2pub.PrivateKey:
-		return true
-	default:
-		return false
-	}
-}
-
 func (j *JWK) isSecp256k1() bool {
 	return isSecp256k1Key(j.Key) || isSecp256k1(j.Algorithm, j.Kty, j.Crv)
 }
@@ -251,10 +216,6 @@ func isX25519(kty, crv string) bool {
 
 func isEd25519(kty, crv string) bool {
 	return strings.EqualFold(kty, okpKty) && strings.EqualFold(crv, ed25519Crv)
-}
-
-func isBLS12381G2(kty, crv string) bool {
-	return strings.EqualFold(kty, ecKty) && strings.EqualFold(crv, bls12381G2Crv)
 }
 
 func isSecp256k1(alg, kty, crv string) bool {
@@ -358,100 +319,6 @@ func marshalX25519(jwk *JWK) ([]byte, error) {
 		Kty: okpKty,
 		Crv: x25519Crv,
 		X:   newFixedSizeBuffer(key, cryptoutil.Curve25519KeySize),
-	}
-
-	raw.Kid = jwk.KeyID
-	raw.Alg = jwk.Algorithm
-	raw.Use = jwk.Use
-
-	return json.Marshal(raw)
-}
-
-func unmarshalBLS12381G2(jwk *jsonWebKey) (*JWK, error) {
-	if jwk.X == nil {
-		return nil, ErrInvalidKey
-	}
-
-	if len(jwk.X.data) != bls12381G2Size {
-		return nil, ErrInvalidKey
-	}
-
-	if jwk.D != nil && blsComprPrivSz != len(jwk.D.data) {
-		return nil, ErrInvalidKey
-	}
-
-	var (
-		key any
-		err error
-	)
-
-	if jwk.D != nil {
-		key, err = bbs12381g2pub.UnmarshalPrivateKey(jwk.D.data)
-		if err != nil {
-			return nil, fmt.Errorf("jwk invalid private key unmarshal: %w", err)
-		}
-	} else {
-		key, err = bbs12381g2pub.UnmarshalPublicKey(jwk.X.data)
-		if err != nil {
-			return nil, fmt.Errorf("jwk invalid public key unmarshal: %w", err)
-		}
-	}
-
-	return &JWK{
-		JSONWebKey: jose.JSONWebKey{
-			Key: key, KeyID: jwk.Kid, Algorithm: jwk.Alg, Use: jwk.Use,
-		},
-		Crv: jwk.Crv,
-		Kty: jwk.Kty,
-	}, nil
-}
-
-func marshalBLS12381G2(jwk *JWK) ([]byte, error) {
-	var raw jsonWebKey
-
-	switch key := jwk.Key.(type) {
-	case *bbs12381g2pub.PublicKey:
-		mKey, err := key.Marshal()
-		if err != nil {
-			return nil, err
-		}
-
-		if len(mKey) != bls12381G2Size {
-			return nil, errors.New("marshal BBS public key: invalid key")
-		}
-
-		raw = jsonWebKey{
-			Kty: ecKty,
-			Crv: bls12381G2Crv,
-			X:   newFixedSizeBuffer(mKey, bls12381G2Size),
-		}
-	case *bbs12381g2pub.PrivateKey:
-		mPubKey, err := key.PublicKey().Marshal()
-		if err != nil {
-			return nil, err
-		}
-
-		if len(mPubKey) != bls12381G2Size {
-			return nil, errors.New("marshal BBS public key: invalid key")
-		}
-
-		mPrivKey, err := key.Marshal()
-		if err != nil {
-			return nil, err
-		}
-
-		if len(mPrivKey) != blsComprPrivSz {
-			return nil, errors.New("marshal BBS private key: invalid key")
-		}
-
-		raw = jsonWebKey{
-			Kty: ecKty,
-			Crv: bls12381G2Crv,
-			X:   newFixedSizeBuffer(mPubKey, bls12381G2Size),
-			D:   newFixedSizeBuffer(mPrivKey, blsComprPrivSz),
-		}
-	default:
-		return nil, errors.New("marshalBLS12381G2: invalid key")
 	}
 
 	raw.Kid = jwk.KeyID

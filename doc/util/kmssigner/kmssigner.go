@@ -7,8 +7,6 @@ SPDX-License-Identifier: Apache-2.0
 package kmssigner
 
 import (
-	"strings"
-
 	"github.com/perher/kms-go/spi/crypto"
 	"github.com/perher/kms-go/spi/kms"
 )
@@ -25,15 +23,10 @@ type KMSSigner struct {
 	KeyType   kms.KeyType
 	KeyHandle any
 	Crypto    crypto.Crypto
-	MultiMsg  bool
 }
 
 // Sign signs data using KMSSigner's KeyHandle.
 func (s *KMSSigner) Sign(data []byte) ([]byte, error) {
-	if s.MultiMsg {
-		return s.Crypto.SignMulti(s.textToLines(string(data)), s.KeyHandle)
-	}
-
 	v, err := s.Crypto.Sign(data, s.KeyHandle)
 	if err != nil {
 		return nil, err
@@ -45,19 +38,6 @@ func (s *KMSSigner) Sign(data []byte) ([]byte, error) {
 // Alg provides the JWA corresponding to the KMSSigner's KeyType.
 func (s *KMSSigner) Alg() string {
 	return KeyTypeToJWA(s.KeyType)
-}
-
-func (s *KMSSigner) textToLines(txt string) [][]byte {
-	lines := strings.Split(txt, "\n")
-	linesBytes := make([][]byte, 0, len(lines))
-
-	for i := range lines {
-		if strings.TrimSpace(lines[i]) != "" {
-			linesBytes = append(linesBytes, []byte(lines[i]))
-		}
-	}
-
-	return linesBytes
 }
 
 // KeyTypeToJWA provides the JWA corresponding to keyType.

@@ -141,8 +141,6 @@ const (
 	NISTP521ECDHKW = "NISTP521ECDHKW"
 	// X25519ECDHKW key type value.
 	X25519ECDHKW = "X25519ECDHKW"
-	// BLS12381G2 BBS+ key type value.
-	BLS12381G2 = "BLS12381G2"
 	// CLCredDef key type value.
 	CLCredDef = "CLCredDef" //nolint:gosec // G101 false positive: a key type name, not a credential
 	// CLMasterSecret key type value.
@@ -195,8 +193,6 @@ const (
 	NISTP521ECDHKWType = KeyType(NISTP521ECDHKW)
 	// X25519ECDHKWType key type value.
 	X25519ECDHKWType = KeyType(X25519ECDHKW)
-	// BLS12381G2Type BBS+ key type value.
-	BLS12381G2Type = KeyType(BLS12381G2)
 	// CLCredDefType type value.
 	CLCredDefType = KeyType(CLCredDef)
 	// CLMasterSecretType key type value.

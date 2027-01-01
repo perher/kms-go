@@ -10,14 +10,12 @@ import (
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/rand"
-	"crypto/sha256"
 	"fmt"
 	"testing"
 
 	"github.com/btcsuite/btcd/btcec/v2"
 	"github.com/go-jose/go-jose/v4"
 	"github.com/go-jose/go-jose/v4/json"
-	"github.com/perher/bbs-signature-go/bbs12381g2pub"
 	"github.com/stretchr/testify/require"
 
 	"github.com/perher/kms-go/spi/kms"
@@ -241,126 +239,6 @@ func TestJWK_PublicKeyBytesValidation(t *testing.T) {
 	require.Empty(t, pkBytes)
 }
 
-func TestJWK_BBSKeyValidation(t *testing.T) {
-	_, privateKey, err := bbs12381g2pub.GenerateKeyPair(sha256.New, nil)
-	require.NoError(t, err)
-
-	jwkKey := &JWK{
-		JSONWebKey: jose.JSONWebKey{
-			Key: privateKey,
-		},
-		Kty: ecKty,
-		Crv: bls12381G2Crv,
-	}
-
-	t.Run("test MarshalJSON/UnmarshalJSON", func(t *testing.T) {
-		var mJWK []byte
-
-		mJWK, err = jwkKey.MarshalJSON()
-		require.NoError(t, err)
-
-		t.Logf("marshaled JWK: %s", mJWK)
-
-		jwk2 := &JWK{}
-		err = jwk2.UnmarshalJSON(mJWK)
-		require.NoError(t, err)
-		require.EqualValues(t, jwkKey, jwk2)
-	})
-
-	t.Run("test BBS private key jwk.PublicKeyBytes()", func(t *testing.T) {
-		var pubKeyBytes []byte
-
-		pubKeyBytes, err = jwkKey.PublicKeyBytes()
-		require.NoError(t, err)
-		require.NotEmpty(t, pubKeyBytes)
-	})
-
-	t.Run("test UnmarshalJSON of valid BBS private key JWK - with both x and d headers", func(t *testing.T) {
-		//nolint:lll
-		goodJWK := `{
-	"kty":"EC",
-	"crv":"BLS12381_G2",
-	"x":"oUd1c-NsWZy2oCaST4CRW1naLjgYY3OhHgTMie4uzgrB5VuVqx0pdYf4XWWlnEkZERnpMhgo2re4tQtdCguhI4OIGyAXFaML8D6E1ZYO8B0WmysMZUnC5BWWEfOid1lu",
-	"d":"MhYilAbhICa8T6m0U2gLAgLvPEsF05XN1yYHZgkfAK4"
-}`
-
-		jwk4 := &JWK{}
-
-		err = jwk4.UnmarshalJSON([]byte(goodJWK))
-		require.NoError(t, err)
-	})
-
-	t.Run("test UnmarshalJSON of invalid BBS private key JWK - no x header", func(t *testing.T) {
-		goodJWK := `{
-	"kty":"EC",
-	"crv":"BLS12381_G2",
-	"d":"MhYilAbhICa8T6m0U2gLAgLvPEsF05XN1yYHZgkfAK4"
-}`
-
-		jwk4 := &JWK{}
-
-		err = jwk4.UnmarshalJSON([]byte(goodJWK))
-		require.EqualError(t, err, "unable to read BBS+ JWE: invalid JWK")
-	})
-
-	t.Run("test UnmarshalJSON of valid BBS public key JWK", func(t *testing.T) {
-		//nolint:lll
-		goodJWK := `{
-	"kty":"EC",
-	"crv":"BLS12381_G2",
-	"x":"oUd1c-NsWZy2oCaST4CRW1naLjgYY3OhHgTMie4uzgrB5VuVqx0pdYf4XWWlnEkZERnpMhgo2re4tQtdCguhI4OIGyAXFaML8D6E1ZYO8B0WmysMZUnC5BWWEfOid1lu"
-}`
-
-		jwk4 := &JWK{}
-
-		err = jwk4.UnmarshalJSON([]byte(goodJWK))
-		require.NoError(t, err)
-	})
-
-	t.Run("test UnmarshalJSON of invalid BBS public key JWK - x wrong size", func(t *testing.T) {
-		goodJWK := `{
-	"kty":"EC",
-	"crv":"BLS12381_G2",
-	"x":"oUd1"
-}`
-
-		jwk4 := &JWK{}
-
-		err = jwk4.UnmarshalJSON([]byte(goodJWK))
-		require.EqualError(t, err, "unable to read BBS+ JWE: invalid JWK")
-	})
-
-	t.Run("test UnmarshalJSON of invalid BBS private key JWK - d wrong size", func(t *testing.T) {
-		//nolint:lll
-		goodJWK := `{
-	"kty":"EC",
-	"crv":"BLS12381_G2",
-	"x":"oUd1c-NsWZy2oCaST4CRW1naLjgYY3OhHgTMie4uzgrB5VuVqx0pdYf4XWWlnEkZERnpMhgo2re4tQtdCguhI4OIGyAXFaML8D6E1ZYO8B0WmysMZUnC5BWWEfOid1lu",
-	"d":"MhYi"
-}`
-
-		jwk4 := &JWK{}
-
-		err = jwk4.UnmarshalJSON([]byte(goodJWK))
-		require.EqualError(t, err, "unable to read BBS+ JWE: invalid JWK")
-	})
-
-	t.Run("test UnmarshalJSON of invalid BBS public key JWK - x wrong value", func(t *testing.T) {
-		//nolint:lll
-		goodJWK := `{
-	"kty":"EC",
-	"crv":"BLS12381_G2",
-	"x":"pUd1c-NsWZy2oCaST4CRW1naLjgYY3OhHgTMie4uzgrB5VuVqx0pdYf4XWWlnEkZERnpMhko2re4tQtdCguhI4OIGyAXFaML8D6E1ZYO8B0WmysMZUnC5BWWEfOhc6tv"
-}`
-
-		jwk4 := &JWK{}
-
-		err = jwk4.UnmarshalJSON([]byte(goodJWK))
-		require.EqualError(t, err, "unable to read BBS+ JWE: jwk invalid public key unmarshal: deserialize "+
-			"public key: failure [set bytes failed [invalid compressed coordinate: square root doesn't exist]]")
-	})
-}
-
 func TestJWK_KeyType(t *testing.T) {
 	t.Parallel()
 
@@ -389,17 +267,6 @@ func TestJWK_KeyType(t *testing.T) {
 					"x": "sEHL6KXs8bUz9Ss2qSWWjhhRMHVjrog0lzFENM132R8"
 				}`,
 				keyType: kms.X25519ECDHKWType,
-			},
-			{
-				//nolint:lll
-				jwk: `{
-					"kty": "EC",
-					"use": "enc",
-					"crv": "BLS12381_G2",
-					"kid": "sample@sample.id",
-					"x": "tKWJu0SOY7onl4tEyOOH11XBriQN2JgzV-UmjgBMSsNkcAx3_l97SVYViSDBouTVBkBfrLh33C5icDD-4UEDxNO3Wn1ijMHvn2N63DU4pkezA3kGN81jGbwbrsMPpiOF"
-				}`,
-				keyType: kms.BLS12381G2Type,
 			},
 			{
 				jwk: `{
@@ -545,4 +412,15 @@ func TestJWK_KeyType(t *testing.T) {
 		require.Contains(t, err.Error(), "no keytype recognized for ecdsa jwk")
 		require.Equal(t, kms.KeyType(""), kt)
 	})
+}
+
+func TestJWK_UnmarshalJSON_BLS12381G2NotSupported(t *testing.T) {
+	var j JWK
+
+	err := json.Unmarshal([]byte(`{
+		"kty": "EC",
+		"crv": "BLS12381_G2",
+		"x": "tKWJu0SOY7onl4tEyOOH11XBriQN2JgzV-UmjgBMSsNkcAx3_l97SVYViSDBouTVBkBfrLh33C5icDD-4UEDxNO3Wn1ijMHvn2N63DU4pkezA3kGN81jGbwbrsMPpiOF"
+	}`), &j)
+	require.ErrorContains(t, err, "unable to read jose JWK")
 }

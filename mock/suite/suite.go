@@ -40,11 +40,6 @@ func (m *MockSuite) KMSCryptoVerifier() (api.KMSCryptoVerifier, error) {
 	return (*wrapper.MockKMSCrypto)(m), nil
 }
 
-// KMSCryptoMultiSigner mock.
-func (m *MockSuite) KMSCryptoMultiSigner() (api.KMSCryptoMultiSigner, error) {
-	return (*wrapper.MockKMSCrypto)(m), nil
-}
-
 // EncrypterDecrypter mock.
 func (m *MockSuite) EncrypterDecrypter() (api.EncrypterDecrypter, error) {
 	return (*wrapper.MockKMSCrypto)(m), nil
@@ -58,11 +53,6 @@ func (m *MockSuite) FixedKeyCrypto(pub *jwk.JWK) (api.FixedKeyCrypto, error) {
 // FixedKeySigner mock.
 func (m *MockSuite) FixedKeySigner(kid string) (api.FixedKeySigner, error) {
 	return (*wrapper.MockKMSCrypto)(m).FixedKeySigner(nil)
-}
-
-// FixedKeyMultiSigner mock.
-func (m *MockSuite) FixedKeyMultiSigner(kid string) (api.FixedKeyMultiSigner, error) {
-	return (*wrapper.MockKMSCrypto)(m).FixedKeyMultiSigner(nil)
 }
 
 var _ api.Suite = &MockSuite{}

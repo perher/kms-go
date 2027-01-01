@@ -89,17 +89,6 @@ func TestKMSSigner_Sign(t *testing.T) {
 		require.Equal(t, signResult, res)
 	})
 
-	t.Run("Multi-message sign success", func(t *testing.T) {
-		signer := KMSSigner{
-			Crypto:   &mockcrypto.Crypto{BBSSignValue: signResult},
-			MultiMsg: true,
-		}
-
-		res, err := signer.Sign([]byte("1234\n4321\nabcd"))
-		require.NoError(t, err)
-		require.Equal(t, signResult, res)
-	})
-
 	t.Run("sign error", func(t *testing.T) {
 		signer := KMSSigner{Crypto: &mockcrypto.Crypto{SignErr: signError}}
 
