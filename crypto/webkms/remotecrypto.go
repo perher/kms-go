@@ -73,35 +73,9 @@ type signResp struct {
 	Signature []byte `json:"signature"`
 }
 
-type signMultiReq struct {
-	Messages [][]byte `json:"messages"`
-}
-
-type deriveProofReq struct {
-	Messages        [][]byte `json:"messages"`
-	Signature       []byte   `json:"signature"`
-	Nonce           []byte   `json:"nonce"`
-	RevealedIndexes []int    `json:"revealed_indexes"`
-}
-
-type deriveProofResp struct {
-	Proof []byte `json:"proof"`
-}
-
 type verifyReq struct {
 	Signature []byte `json:"signature"`
 	Message   []byte `json:"message"`
-}
-
-type verifyProofReq struct {
-	Proof    []byte   `json:"proof"`
-	Messages [][]byte `json:"messages"`
-	Nonce    []byte   `json:"nonce"`
-}
-
-type verifyMultiReq struct {
-	Signature []byte   `json:"signature"`
-	Messages  [][]byte `json:"messages"`
 }
 
 type computeMACReq struct {
@@ -166,12 +140,6 @@ const (
 	verifyMACURI  = "/verifymac"
 	wrapURI       = "/wrap"
 	unwrapURI     = "/unwrap"
-
-	// multi signatures/selective disclosure crypto (eg BBS+) endpoints.
-	signMultiURI   = "/signmulti"
-	verifyMultiURI = "/verifymulti"
-	deriveProofURI = "/deriveproof"
-	verifyProofURI = "/verifyproof"
 )
 
 // New creates a new remoteCrypto instance using http client connecting to keystoreURL.
@@ -675,179 +643,6 @@ func ksToCryptoPublicKey(ks any) (*cryptoapi.PublicKey, error) {
 	default:
 		return nil, fmt.Errorf("ksToCryptoPublicKey: unsupported keyset type %+v", kst)
 	}
-}
-
-// SignMulti will create a BBS+ signature of messages using the signer's private key handle found at signerKeyURL.
-// returns:
-//
-//	signature in []byte
-//	error in case of errors
-//
-//nolint:dupl // single- and multi-message variants of the same remote call
-func (r *RemoteCrypto) SignMulti(messages [][]byte, signerKeyURL any) ([]byte, error) {
-	startSign := time.Now()
-	destination := fmt.Sprintf("%s", signerKeyURL) + signMultiURI
-
-	sReq := signMultiReq{
-		Messages: messages,
-	}
-
-	httpReqBytes, err := r.marshalFunc(sReq)
-	if err != nil {
-		return nil, fmt.Errorf("marshal signature request for BBS+ Sign failed [%s, %w]", destination, err)
-	}
-
-	resp, err := r.postHTTPRequest(destination, httpReqBytes)
-	if err != nil {
-		return nil, fmt.Errorf("posting BBS+ Sign message failed [%s, %w]", destination, err)
-	}
-
-	// handle response
-	defer closeResponseBody(resp.Body, "BBS+ Sign")
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("posting BBS+ sign returned http error: %s", resp.Status)
-	}
-
-	respBody, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return nil, fmt.Errorf("read signature response for BBS+ Sign failed [%s, %w]", destination, err)
-	}
-
-	httpResp := &signResp{}
-
-	err = r.unmarshalFunc(respBody, httpResp)
-	if err != nil {
-		return nil, fmt.Errorf("unmarshal signature for BBS+ Sign failed [%s, %w]", destination, err)
-	}
-
-	debugLogger.Printf("overall BBS+ Sign duration: %s", time.Since(startSign))
-
-	return httpResp.Signature, nil
-}
-
-// VerifyMulti will BBS+ verify a signature of messages against the signer's public key handle found at signerKeyURL.
-// returns:
-//
-//	error in case of errors or nil if signature verification was successful
-func (r *RemoteCrypto) VerifyMulti(messages [][]byte, signature []byte, signerKeyURL any) error {
-	startVerify := time.Now()
-	destination := fmt.Sprintf("%s", signerKeyURL) + verifyMultiURI
-
-	vReq := verifyMultiReq{
-		Messages:  messages,
-		Signature: signature,
-	}
-
-	httpReqBytes, err := r.marshalFunc(vReq)
-	if err != nil {
-		return fmt.Errorf("marshal verify request for BBS+ Verify failed [%s, %w]", destination, err)
-	}
-
-	resp, err := r.postHTTPRequest(destination, httpReqBytes)
-	if err != nil {
-		return fmt.Errorf("posting BBS+ Verify signature failed [%s, %w]", destination, err)
-	}
-
-	// handle response
-	defer closeResponseBody(resp.Body, "BBS+ Verify")
-
-	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("posting BBS+ Verify signature returned http error: %s", resp.Status)
-	}
-
-	debugLogger.Printf("overall BBS+ Verify duration: %s", time.Since(startVerify))
-
-	return nil
-}
-
-// VerifyProof will verify a BBS+ signature proof (generated e.g. by Verifier's DeriveProof() call) for revealedMessages
-// with the signer's public key handle found at signerKeyURL.
-// returns:
-//
-//	error in case of errors or nil if signature proof verification was successful
-func (r *RemoteCrypto) VerifyProof(revealedMessages [][]byte, proof, nonce []byte, signerKeyURL any) error {
-	startVerifyProof := time.Now()
-	destination := fmt.Sprintf("%s", signerKeyURL) + verifyProofURI
-
-	vReq := verifyProofReq{
-		Messages: revealedMessages,
-		Proof:    proof,
-		Nonce:    nonce,
-	}
-
-	httpReqBytes, err := r.marshalFunc(vReq)
-	if err != nil {
-		return fmt.Errorf("marshal request for BBS+ Verify proof failed [%s, %w]", destination, err)
-	}
-
-	resp, err := r.postHTTPRequest(destination, httpReqBytes)
-	if err != nil {
-		return fmt.Errorf("posting BBS+ Verify proof failed [%s, %w]", destination, err)
-	}
-
-	// handle response
-	defer closeResponseBody(resp.Body, "BBS+ Verify Proof")
-
-	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("posting BBS+ Verify proof returned http error: %s", resp.Status)
-	}
-
-	debugLogger.Printf("overall BBS+ Verify proof duration: %s", time.Since(startVerifyProof))
-
-	return nil
-}
-
-// DeriveProof will create a BBS+ signature proof for a list of revealed messages using BBS signature (can be built
-// using a Signer's SignMulti() call) and the signer's public key handle found at signerKeyURL.
-// returns:
-//
-//	signature proof in []byte
-//	error in case of errors
-func (r *RemoteCrypto) DeriveProof(messages [][]byte, bbsSignature, nonce []byte, revealedIndexes []int,
-	signerKeyURL any) ([]byte, error) {
-	startDeriveProof := time.Now()
-	destination := fmt.Sprintf("%s", signerKeyURL) + deriveProofURI
-
-	sReq := deriveProofReq{
-		Messages:        messages,
-		Signature:       bbsSignature,
-		Nonce:           nonce,
-		RevealedIndexes: revealedIndexes,
-	}
-
-	httpReqBytes, err := r.marshalFunc(sReq)
-	if err != nil {
-		return nil, fmt.Errorf("marshal request for BBS+ Derive proof failed [%s, %w]", destination, err)
-	}
-
-	resp, err := r.postHTTPRequest(destination, httpReqBytes)
-	if err != nil {
-		return nil, fmt.Errorf("posting BBS+ Derive proof message failed [%s, %w]", destination, err)
-	}
-
-	// handle response
-	defer closeResponseBody(resp.Body, "BBS+ Derive Proof")
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("posting BBS+ Derive proof returned http error: %s", resp.Status)
-	}
-
-	respBody, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return nil, fmt.Errorf("read signature response for BBS+ Derive proof failed [%s, %w]", destination, err)
-	}
-
-	httpResp := &deriveProofResp{}
-
-	err = r.unmarshalFunc(respBody, httpResp)
-	if err != nil {
-		return nil, fmt.Errorf("unmarshal request for BBS+ Derive proof failed [%s, %w]", destination, err)
-	}
-
-	debugLogger.Printf("overall BBS+ Derive proof duration: %s", time.Since(startDeriveProof))
-
-	return httpResp.Proof, nil
 }
 
 // closeResponseBody closes the response body.

@@ -23,7 +23,6 @@ import (
 	"testing"
 
 	"github.com/btcsuite/btcd/btcec/v2"
-	"github.com/perher/bbs-signature-go/bbs12381g2pub"
 	"github.com/stretchr/testify/require"
 	"github.com/tink-crypto/tink-go/v2/keyset"
 	"github.com/tink-crypto/tink-go/v2/subtle/random"
@@ -335,7 +334,6 @@ func TestLocalKMS_Success(t *testing.T) {
 		kmsapi.NISTP384ECDHKWType,
 		kmsapi.NISTP521ECDHKWType,
 		kmsapi.X25519ECDHKWType,
-		kmsapi.BLS12381G2Type,
 		kmsapi.ECDSASecp256k1DER,
 		kmsapi.ECDSASecp256k1IEEEP1363,
 	}
@@ -394,7 +392,7 @@ func TestLocalKMS_Success(t *testing.T) {
 		require.Equal(t, len(newKHPrimitives.Entries), len(rotatedKHPrimitives.Entries))
 		require.Equal(t, len(readKHPrimitives.Entries), len(rotatedKHPrimitives.Entries))
 
-		if strings.Contains(string(v), "ECDSA") || v == kmsapi.ED25519Type || v == kmsapi.BLS12381G2Type {
+		if strings.Contains(string(v), "ECDSA") || v == kmsapi.ED25519Type {
 			pubKeyBytes, kt, e := kmsService.ExportPubKeyBytes(keyID)
 			require.Errorf(t, e, "KeyID has been rotated. An error must be returned")
 			require.Empty(t, pubKeyBytes)
@@ -500,10 +498,6 @@ func TestLocalKMS_ImportPrivateKey(t *testing.T) { // nolint:gocyclo
 			keyType: kmsapi.ED25519Type,
 		},
 		{
-			tcName:  "import private key using BLS12381G2Type type",
-			keyType: kmsapi.BLS12381G2Type,
-		},
-		{
 			tcName:  "import private key using ECDSAP256DER type and a set empty KeyID",
 			keyType: kmsapi.ECDSAP256TypeDER,
 			curve:   elliptic.P256(),
@@ -542,28 +536,6 @@ func TestLocalKMS_ImportPrivateKey(t *testing.T) { // nolint:gocyclo
 				require.NoError(t, err)
 				require.EqualValues(t, pubKey, pubKeyBytes)
 				require.Equal(t, tt.keyType, kt)
-				return
-			}
-
-			if tt.keyType == kmsapi.BLS12381G2Type {
-				seed := make([]byte, 32)
-
-				_, err := rand.Read(seed)
-				require.NoError(t, err)
-
-				pubKey, privKey, err := bbs12381g2pub.GenerateKeyPair(sha256.New, seed)
-				require.NoError(t, err)
-
-				ksID, _, err := kmsService.ImportPrivateKey(privKey, tt.keyType)
-				require.NoError(t, err)
-
-				pubKeyBytes, kt, err := kmsService.ExportPubKeyBytes(ksID)
-				require.NoError(t, err)
-				require.Equal(t, tt.keyType, kt)
-
-				expectedPubKeyBytes, err := pubKey.Marshal()
-				require.NoError(t, err)
-				require.EqualValues(t, expectedPubKeyBytes, pubKeyBytes)
 				return
 			}
 

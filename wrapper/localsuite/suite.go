@@ -31,10 +31,6 @@ func (s *suiteImpl) KMSCryptoSigner() (wrapperapi.KMSCryptoSigner, error) {
 	return newKMSCryptoSigner(s.kms, s.crypto), nil
 }
 
-func (s *suiteImpl) KMSCryptoMultiSigner() (wrapperapi.KMSCryptoMultiSigner, error) {
-	return newKMSCryptoMultiSigner(s.kms, s.crypto), nil
-}
-
 func (s *suiteImpl) KMSCryptoVerifier() (wrapperapi.KMSCryptoVerifier, error) {
 	return newKMSCrypto(s.kms, s.crypto), nil
 }
@@ -49,8 +45,4 @@ func (s *suiteImpl) FixedKeyCrypto(pub *jwk.JWK) (wrapperapi.FixedKeyCrypto, err
 
 func (s *suiteImpl) FixedKeySigner(kid string) (wrapperapi.FixedKeySigner, error) {
 	return makeFixedKeySigner(s.kms, s.crypto, kid)
-}
-
-func (s *suiteImpl) FixedKeyMultiSigner(kid string) (wrapperapi.FixedKeyMultiSigner, error) {
-	return getFixedMultiSigner(s.kms, s.crypto, kid)
 }

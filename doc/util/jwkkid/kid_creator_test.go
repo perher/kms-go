@@ -11,7 +11,6 @@ import (
 	"crypto/ed25519"
 	"crypto/elliptic"
 	"crypto/rand"
-	"crypto/sha256"
 	"crypto/x509"
 	"encoding/base64"
 	"encoding/json"
@@ -20,7 +19,6 @@ import (
 	"testing"
 
 	"github.com/btcsuite/btcd/btcec/v2"
-	"github.com/perher/bbs-signature-go/bbs12381g2pub"
 	"github.com/stretchr/testify/require"
 
 	ecdhpb "github.com/perher/kms-go/crypto/tinkcrypto/primitive/proto/ecdh_aead_go_proto"
@@ -277,26 +275,6 @@ func TestBuildJWK_Ed25519(t *testing.T) {
 //	_, err = CreateKID(mKey, kms.ED25519Type)
 //	require.EqualError(t, err, "createKID: createED25519KID: invalid Ed25519 key")
 // }
-
-func TestCreateBLS12381G2KID(t *testing.T) {
-	seed := make([]byte, 32)
-
-	_, err := rand.Read(seed)
-	require.NoError(t, err)
-
-	pubKey, _, err := bbs12381g2pub.GenerateKeyPair(sha256.New, seed)
-	require.NoError(t, err)
-
-	pubKeyBytes, err := pubKey.Marshal()
-	require.NoError(t, err)
-
-	kid, err := CreateKID(pubKeyBytes, kms.BLS12381G2Type)
-	require.NoError(t, err)
-	require.NotEmpty(t, kid)
-
-	_, err = CreateKID(append(pubKeyBytes, []byte("larger key")...), kms.BLS12381G2Type)
-	require.EqualError(t, err, "createKID: invalid BBS+ key")
-}
 
 func TestCreateSecp256K1KID(t *testing.T) {
 	secp256k1Key, err := ecdsa.GenerateKey(btcec.S256(), rand.Reader)

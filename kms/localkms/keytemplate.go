@@ -19,7 +19,6 @@ import (
 
 	"github.com/perher/kms-go/spi/kms"
 
-	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/bbs"
 	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/composite/ecdh"
 	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/secp256k1"
 )
@@ -67,8 +66,6 @@ func keyTemplate(keyType kms.KeyType, _ ...kms.KeyOpts) (*tinkpb.KeyTemplate, er
 		return ecdh.NISTP521ECDHKWKeyTemplate(), nil
 	case kms.X25519ECDHKWType:
 		return ecdh.X25519ECDHKWKeyTemplate(), nil
-	case kms.BLS12381G2Type:
-		return bbs.BLS12381G2KeyTemplate(), nil
 	case kms.ECDSASecp256k1DER:
 		return secp256k1.DERKeyTemplate()
 	case kms.ECDSASecp256k1IEEEP1363:

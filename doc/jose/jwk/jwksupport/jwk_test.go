@@ -12,7 +12,6 @@ import (
 	"crypto/elliptic"
 	"crypto/rand"
 	"crypto/rsa"
-	"crypto/sha256"
 	"crypto/x509"
 	"crypto/x509/pkix"
 	"encoding/asn1"
@@ -24,7 +23,6 @@ import (
 
 	"github.com/btcsuite/btcd/btcec/v2"
 	"github.com/go-jose/go-jose/v4"
-	"github.com/perher/bbs-signature-go/bbs12381g2pub"
 	"github.com/stretchr/testify/require"
 
 	"github.com/perher/kms-go/doc/jose/jwk"
@@ -60,17 +58,6 @@ func TestDecodeJWK(t *testing.T) {
 							"crv": "X25519",
 							"kid": "sample@sample.id",
 							"x": "sEHL6KXs8bUz9Ss2qSWWjhhRMHVjrog0lzFENM132R8"
-						}`,
-			},
-			{
-				name: "get public key bytes BBS+ JWK",
-				//nolint:lll
-				jwkJSON: `{
-							"kty": "EC",
-							"use": "enc",
-							"crv": "BLS12381_G2",
-							"kid": "sample@sample.id",
-							"x": "tKWJu0SOY7onl4tEyOOH11XBriQN2JgzV-UmjgBMSsNkcAx3_l97SVYViSDBouTVBkBfrLh33C5icDD-4UEDxNO3Wn1ijMHvn2N63DU4pkezA3kGN81jGbwbrsMPpiOF"
 						}`,
 			},
 			{
@@ -182,28 +169,6 @@ func TestDecodeJWK(t *testing.T) {
 					require.Equal(t, x25519Crv, newJWK.Crv)
 					require.Equal(t, cryptoutil.Curve25519KeySize, len(newJWK.Key.([]byte)))
 					require.Equal(t, okpKty, newJWK.Kty)
-				case "get public key bytes BBS+ JWK":
-					jwkKey2, err := JWKFromKey(jwkKey.Key)
-					require.NoError(t, err)
-					require.NotNil(t, jwkKey2)
-					require.Equal(t, bls12381G2Crv, jwkKey2.Crv)
-					bbsPubKey, ok := jwkKey2.Key.(*bbs12381g2pub.PublicKey)
-					require.True(t, ok)
-					bbsPubKeyBytes, err := bbsPubKey.Marshal()
-					require.NoError(t, err)
-					require.Equal(t, bls12381G2Size, len(bbsPubKeyBytes))
-					require.Equal(t, ecKty, jwkKey2.Kty)
-
-					newJWK, err := PubKeyBytesToJWK(pkBytes, kms.BLS12381G2Type)
-					require.NoError(t, err)
-					require.NotNil(t, newJWK)
-					require.Equal(t, bls12381G2Crv, newJWK.Crv)
-					bbsPubKey, ok = newJWK.Key.(*bbs12381g2pub.PublicKey)
-					require.True(t, ok)
-					bbsPubKeyBytes, err = bbsPubKey.Marshal()
-					require.NoError(t, err)
-					require.Equal(t, bls12381G2Size, len(bbsPubKeyBytes))
-					require.Equal(t, ecKty, newJWK.Kty)
 				case "get public key bytes Ed25519 JWK":
 					jwkKey3, err := JWKFromKey(jwkKey.Key)
 					require.NoError(t, err)
@@ -342,27 +307,6 @@ func TestJWKFromX25519KeyFailure(t *testing.T) {
 	require.Nil(t, key)
 }
 
-func TestBBSJWK(t *testing.T) {
-	t.Run("test JWKFromKey() from BBS private key", func(t *testing.T) {
-		var jwk1 *jwk.JWK
-
-		_, privateKey, err := bbs12381g2pub.GenerateKeyPair(sha256.New, nil)
-		require.NoError(t, err)
-
-		jwkKey := &jwk.JWK{
-			JSONWebKey: jose.JSONWebKey{
-				Key: privateKey,
-			},
-			Kty: ecKty,
-			Crv: bls12381G2Crv,
-		}
-
-		jwk1, err = JWKFromKey(privateKey)
-		require.NoError(t, err)
-		require.EqualValues(t, jwkKey, jwk1)
-	})
-}
-
 func TestPubKeyBytesToKey(t *testing.T) {
 	tt := []struct {
 		keyTypes   []kms.KeyType
@@ -386,19 +330,6 @@ func TestPubKeyBytesToKey(t *testing.T) {
 				return pubKeyBytes, err
 			},
 			expectType: []byte{},
-		},
-		{
-			keyTypes: []kms.KeyType{kms.BLS12381G2Type},
-			getKey: func(kms.KeyType) ([]byte, error) {
-				pubKey, _, err := bbs12381g2pub.GenerateKeyPair(sha256.New, nil)
-				if err != nil {
-					return nil, err
-				}
-
-				keyBytes, err := pubKey.Marshal()
-				return keyBytes, err
-			},
-			expectType: &bbs12381g2pub.PublicKey{},
 		},
 		{
 			keyTypes: []kms.KeyType{
@@ -599,10 +530,6 @@ func TestPubKeyBytesToJWK(t *testing.T) {
 			keyType: kms.ED25519Type,
 		},
 		{
-			name:    "BLS12381G2 test",
-			keyType: kms.BLS12381G2Type,
-		},
-		{
 			name:    "X25519 test",
 			keyType: kms.X25519ECDHKWType,
 		},
@@ -641,21 +568,6 @@ func TestPubKeyBytesToJWK(t *testing.T) {
 				require.NotEmpty(t, jwkKey)
 				require.Equal(t, okpKty, jwkKey.Kty)
 				require.Equal(t, "Ed25519", jwkKey.Crv)
-			case kms.BLS12381G2Type:
-				pubKey, _, err := bbs12381g2pub.GenerateKeyPair(sha256.New, nil)
-				require.NoError(t, err)
-
-				keyBytes, err := pubKey.Marshal()
-				require.NoError(t, err)
-
-				jwkKey, err := PubKeyBytesToJWK(keyBytes, tc.keyType)
-				require.NoError(t, err)
-				require.NotEmpty(t, jwkKey)
-				require.Equal(t, ecKty, jwkKey.Kty)
-				require.Equal(t, bls12381G2Crv, jwkKey.Crv)
-
-				_, err = PubKeyBytesToJWK([]byte("invalidbbsKey"), tc.keyType)
-				require.EqualError(t, err, "invalid size of public key")
 			case kms.ECDSAP256TypeIEEEP1363, kms.ECDSAP384TypeIEEEP1363, kms.ECDSAP521TypeIEEEP1363:
 				crv := getECDSACurve(tc.keyType)
 				privKey, err := ecdsa.GenerateKey(crv, rand.Reader)
@@ -777,15 +689,6 @@ func TestPublicKeyFromJWK(t *testing.T) {
 	jwkEdPubKey, err := JWKFromKey(edPubKey)
 	require.NoError(t, err)
 
-	bbsPubKey, bbsPrivKey, err := bbs12381g2pub.GenerateKeyPair(sha256.New, nil)
-	require.NoError(t, err)
-
-	jwkBLSPrivKey, err := JWKFromKey(bbsPrivKey)
-	require.NoError(t, err)
-
-	jwkBLSPubKey, err := JWKFromKey(bbsPubKey)
-	require.NoError(t, err)
-
 	tests := []struct {
 		name   string
 		jwkKey *jwk.JWK
@@ -821,14 +724,6 @@ func TestPublicKeyFromJWK(t *testing.T) {
 		{
 			name:   "success ed25519 key from JWK with public key",
 			jwkKey: jwkEdPubKey,
-		},
-		{
-			name:   "success BBS key from JWK with private key",
-			jwkKey: jwkBLSPrivKey,
-		},
-		{
-			name:   "success BBS key from JWK with public key",
-			jwkKey: jwkBLSPubKey,
 		},
 		{
 			name: "fail invalid key type",

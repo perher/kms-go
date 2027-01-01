@@ -25,7 +25,6 @@ import (
 	"github.com/perher/kms-go/spi/kms"
 
 	"github.com/perher/kms-go/crypto/tinkcrypto/primitive/composite/keyio"
-	bbspb "github.com/perher/kms-go/crypto/tinkcrypto/primitive/proto/bbs_go_proto"
 	clpb "github.com/perher/kms-go/crypto/tinkcrypto/primitive/proto/cl_go_proto"
 	secp256k1pb "github.com/perher/kms-go/crypto/tinkcrypto/primitive/proto/secp256k1_go_proto"
 	secp256k1subtle "github.com/perher/kms-go/crypto/tinkcrypto/primitive/secp256k1/subtle"
@@ -36,7 +35,6 @@ const (
 	ed25519VerifierTypeURL       = "type.googleapis.com/google.crypto.tink.Ed25519PublicKey"
 	nistPECDHKWPublicKeyTypeURL  = "type.hyperledger.org/hyperledger.aries.crypto.tink.NistPEcdhKwPublicKey"
 	x25519ECDHKWPublicKeyTypeURL = "type.hyperledger.org/hyperledger.aries.crypto.tink.X25519EcdhKwPublicKey"
-	bbsVerifierKeyTypeURL        = "type.hyperledger.org/hyperledger.aries.crypto.tink.BBSPublicKey"
 	clCredDefKeyTypeURL          = "type.hyperledger.org/hyperledger.aries.crypto.tink.CLCredDefKey"
 	secp256k1VerifierTypeURL     = "type.googleapis.com/google.crypto.tink.secp256k1PublicKey"
 	derPrefix                    = "der-"
@@ -102,7 +100,7 @@ func write(w io.Writer, msg *tinkpb.Keyset) (kms.KeyType, error) {
 	for _, key := range ks {
 		if key.KeyId == primaryKID && key.Status == tinkpb.KeyStatusType_ENABLED {
 			switch key.KeyData.TypeUrl {
-			case ecdsaVerifierTypeURL, ed25519VerifierTypeURL, bbsVerifierKeyTypeURL, clCredDefKeyTypeURL,
+			case ecdsaVerifierTypeURL, ed25519VerifierTypeURL, clCredDefKeyTypeURL,
 				secp256k1VerifierTypeURL:
 				created, kt, err = writePubKey(w, key)
 				if err != nil {
@@ -167,18 +165,6 @@ func writePubKey(w io.Writer, key *tinkpb.Keyset_Key) (bool, kms.KeyType, error)
 		copy(marshaledRawPubKey, pubKeyProto.KeyValue)
 
 		kt = kms.ED25519Type
-	case bbsVerifierKeyTypeURL:
-		pubKeyProto := new(bbspb.BBSPublicKey)
-
-		err := proto.Unmarshal(key.KeyData.Value, pubKeyProto)
-		if err != nil {
-			return false, "", err
-		}
-
-		marshaledRawPubKey = make([]byte, len(pubKeyProto.KeyValue))
-		copy(marshaledRawPubKey, pubKeyProto.KeyValue)
-
-		kt = kms.BLS12381G2Type
 	case clCredDefKeyTypeURL:
 		pubKeyProto := new(clpb.CLCredDefPublicKey)
 

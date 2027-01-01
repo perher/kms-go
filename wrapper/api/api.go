@@ -21,12 +21,10 @@ type Suite interface {
 	RawKeyCreator() (RawKeyCreator, error)
 	KMSCrypto() (KMSCrypto, error)
 	KMSCryptoSigner() (KMSCryptoSigner, error)
-	KMSCryptoMultiSigner() (KMSCryptoMultiSigner, error)
 	KMSCryptoVerifier() (KMSCryptoVerifier, error)
 	EncrypterDecrypter() (EncrypterDecrypter, error)
 	FixedKeyCrypto(pub *jwk.JWK) (FixedKeyCrypto, error)
 	FixedKeySigner(kid string) (FixedKeySigner, error)
-	FixedKeyMultiSigner(kid string) (FixedKeyMultiSigner, error)
 }
 
 // ErrNotSupported is returned by a Suite method when said Suite does not
@@ -77,21 +75,6 @@ type KMSCryptoSigner interface {
 // FixedKeySigner provides the common signer interface, using a fixed key for each signer instance.
 type FixedKeySigner interface {
 	Sign(msg []byte) ([]byte, error)
-}
-
-// KMSCryptoMultiSigner provides signing operations, including multi-signatures.
-type KMSCryptoMultiSigner interface {
-	Sign(msg []byte, pub *jwk.JWK) ([]byte, error)
-	SignMulti(msgs [][]byte, pub *jwk.JWK) ([]byte, error)
-	FixedKeyMultiSigner(pub *jwk.JWK) (FixedKeyMultiSigner, error)
-	FixedMultiSignerGivenKID(kid string) (FixedKeyMultiSigner, error)
-}
-
-// FixedKeyMultiSigner provides a signing interface for regular and
-// multi-signatures using a fixed key for each signer instance.
-type FixedKeyMultiSigner interface {
-	SignMulti(msgs [][]byte) ([]byte, error)
-	FixedKeySigner
 }
 
 // EncrypterDecrypter provides encryption and decryption services.

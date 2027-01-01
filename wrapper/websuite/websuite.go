@@ -75,17 +75,6 @@ func (s *suite) FixedKeySigner(kid string) (wrapperapi.FixedKeySigner, error) {
 	return makeFixedKey(kid, s.km, s.cr)
 }
 
-func (s *suite) KMSCryptoMultiSigner() (wrapperapi.KMSCryptoMultiSigner, error) {
-	return &kmsCrypto{
-		km: s.km,
-		cr: s.cr,
-	}, nil
-}
-
-func (s *suite) FixedKeyMultiSigner(kid string) (wrapperapi.FixedKeyMultiSigner, error) {
-	return makeFixedKey(kid, s.km, s.cr)
-}
-
 func (s *suite) EncrypterDecrypter() (wrapperapi.EncrypterDecrypter, error) {
 	return &kmsCrypto{
 		km: s.km,

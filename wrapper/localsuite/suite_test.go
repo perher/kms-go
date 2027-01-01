@@ -25,7 +25,7 @@ func TestSuite(t *testing.T) {
 	creator, e := suite.KeyCreator()
 	require.NoError(t, e)
 
-	pub, e := creator.Create(kmsapi.BLS12381G2Type)
+	pub, e := creator.Create(kmsapi.ED25519Type)
 	require.NoError(t, e)
 
 	t.Run("KMSCryptoVerifier", func(t *testing.T) {
@@ -68,18 +68,6 @@ func TestSuite(t *testing.T) {
 		fks, err := suite.FixedKeySigner(pub.KeyID)
 		require.NoError(t, err)
 		require.NotNil(t, fks)
-	})
-
-	t.Run("KMSCryptoMultiSigner", func(t *testing.T) {
-		kcms, err := suite.KMSCryptoMultiSigner()
-		require.NoError(t, err)
-		require.NotNil(t, kcms)
-	})
-
-	t.Run("FixedKeyMultiSigner", func(t *testing.T) {
-		fkms, err := suite.FixedKeyMultiSigner(pub.KeyID)
-		require.NoError(t, err)
-		require.NotNil(t, fkms)
 	})
 
 	t.Run("EncrypterDecrypter", func(t *testing.T) {

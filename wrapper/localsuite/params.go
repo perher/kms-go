@@ -13,11 +13,6 @@ type signer interface {
 	Sign(msg []byte, kh any) ([]byte, error)
 }
 
-type multiSigner interface {
-	signer
-	SignMulti(messages [][]byte, kh any) ([]byte, error)
-}
-
 type verifier interface {
 	Verify(signature []byte, msg []byte, kh any) error
 }
@@ -53,7 +48,7 @@ type encDecrypter interface {
 }
 
 type allCrypto interface {
-	multiSigner
+	signer
 	verifier
 	encDecrypter
 }

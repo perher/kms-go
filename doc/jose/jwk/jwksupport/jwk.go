@@ -21,7 +21,6 @@ import (
 
 	"github.com/btcsuite/btcd/btcec/v2"
 	"github.com/go-jose/go-jose/v4"
-	"github.com/perher/bbs-signature-go/bbs12381g2pub"
 
 	"github.com/perher/kms-go/doc/jose/jwk"
 	cryptoapi "github.com/perher/kms-go/spi/crypto"
@@ -29,16 +28,13 @@ import (
 )
 
 const (
-	ecKty          = "EC"
-	okpKty         = "OKP"
-	x25519Crv      = "X25519"
-	bls12381G2Crv  = "BLS12381_G2"
-	bls12381G2Size = 96
+	ecKty     = "EC"
+	okpKty    = "OKP"
+	x25519Crv = "X25519"
 )
 
 // JWKFromKey creates a JWK from an opaque key struct.
-// It's e.g. *ecdsa.PublicKey, *ecdsa.PrivateKey, ed25519.VerificationMethod, *bbs12381g2pub.PrivateKey or
-// *bbs12381g2pub.PublicKey.
+// It's e.g. *ecdsa.PublicKey, *ecdsa.PrivateKey or ed25519.VerificationMethod.
 func JWKFromKey(opaqueKey any) (*jwk.JWK, error) {
 	key := &jwk.JWK{
 		JSONWebKey: jose.JSONWebKey{
@@ -61,16 +57,13 @@ func JWKFromKey(opaqueKey any) (*jwk.JWK, error) {
 }
 
 // PubKeyBytesToKey creates an opaque key struct from the given public key bytes.
-// It's e.g. *ecdsa.PublicKey, *ecdsa.PrivateKey, ed25519.VerificationMethod, *bbs12381g2pub.PrivateKey or
-// *bbs12381g2pub.PublicKey.
+// It's e.g. *ecdsa.PublicKey, *ecdsa.PrivateKey or ed25519.VerificationMethod.
 func PubKeyBytesToKey(bytes []byte, keyType kms.KeyType) (any, error) { // nolint:gocyclo,funlen
 	switch keyType {
 	case kms.ED25519Type:
 		return ed25519.PublicKey(bytes), nil
 	case kms.X25519ECDHKWType:
 		return bytes, nil
-	case kms.BLS12381G2Type:
-		return bbs12381g2pub.UnmarshalPublicKey(bytes)
 	case kms.ECDSAP256TypeIEEEP1363, kms.ECDSAP384TypeIEEEP1363, kms.ECDSAP521TypeIEEEP1363:
 		crv := getECDSACurve(keyType)
 		x, y := elliptic.Unmarshal(crv, bytes) //nolint:staticcheck // no drop-in replacement: crypto/ecdh lacks secp256k1 and errors where this panics
@@ -169,8 +162,7 @@ func PubKeyBytesToJWK(bytes []byte, keyType kms.KeyType) (*jwk.JWK, error) {
 		}, nil
 	case kms.X25519ECDHKWType:
 		return JWKFromX25519Key(bytes)
-	case kms.BLS12381G2Type,
-		kms.ECDSASecp256k1TypeIEEEP1363, kms.ECDSASecp256k1TypeDER,
+	case kms.ECDSASecp256k1TypeIEEEP1363, kms.ECDSASecp256k1TypeDER,
 		kms.ECDSAP256TypeIEEEP1363, kms.ECDSAP384TypeIEEEP1363, kms.ECDSAP521TypeIEEEP1363,
 		kms.ECDSAP256TypeDER, kms.ECDSAP384TypeDER, kms.ECDSAP521TypeDER,
 		kms.NISTP256ECDHKWType, kms.NISTP384ECDHKWType, kms.NISTP521ECDHKWType,
@@ -245,14 +237,6 @@ func PublicKeyFromJWK(jwkKey *jwk.JWK) (*cryptoapi.PublicKey, error) {
 		case *ecdsa.PrivateKey:
 			pubKey.X = key.X.Bytes()
 			pubKey.Y = key.Y.Bytes()
-		case *bbs12381g2pub.PublicKey:
-			bbsKey, _ := key.Marshal() //nolint:errcheck // bbs marshal public key does not return any error
-
-			pubKey.X = bbsKey
-		case *bbs12381g2pub.PrivateKey:
-			bbsKey, _ := key.PublicKey().Marshal() //nolint:errcheck // bbs marshal public key does not return any error
-
-			pubKey.X = bbsKey
 		case ed25519.PublicKey:
 			pubKey.X = key
 		case *rsa.PublicKey:

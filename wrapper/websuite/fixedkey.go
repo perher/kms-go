@@ -35,10 +35,6 @@ func (f *fixedKeyCrypto) Sign(msg []byte) ([]byte, error) {
 	return f.cr.Sign(msg, f.keyURL)
 }
 
-func (f *fixedKeyCrypto) SignMulti(msgs [][]byte) ([]byte, error) {
-	return f.cr.SignMulti(msgs, f.keyURL)
-}
-
 func (f *fixedKeyCrypto) Verify(sig, msg []byte) error {
 	return f.cr.Verify(sig, msg, f.keyURL)
 }

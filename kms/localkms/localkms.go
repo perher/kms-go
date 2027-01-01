@@ -14,7 +14,6 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/perher/bbs-signature-go/bbs12381g2pub"
 	"github.com/tink-crypto/tink-go/v2/aead"
 	"github.com/tink-crypto/tink-go/v2/keyset"
 	"github.com/tink-crypto/tink-go/v2/tink"
@@ -376,8 +375,6 @@ func (l *LocalKMS) ImportPrivateKey(privKey any, kt kmsapi.KeyType,
 		return l.importECDSAKey(pk, kt, opts...)
 	case ed25519.PrivateKey:
 		return l.importEd25519Key(pk, kt, opts...)
-	case *bbs12381g2pub.PrivateKey:
-		return l.importBBSKey(pk, kt, opts...)
 	default:
 		return "", nil, errors.New("import private key does not support this key type or key is public")
 	}

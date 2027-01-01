@@ -32,9 +32,6 @@ func TestBuildDIDKeyByKMSKeyType(t *testing.T) {
 	_, ed25519Key, err := k.CreateAndExportPubKeyBytes(kmsapi.ED25519Type)
 	require.NoError(t, err)
 
-	_, bbsKey, err := k.CreateAndExportPubKeyBytes(kmsapi.BLS12381G2Type)
-	require.NoError(t, err)
-
 	_, p256IEEEKey, err := k.CreateAndExportPubKeyBytes(kmsapi.ECDSAP256TypeIEEEP1363)
 	require.NoError(t, err)
 
@@ -83,11 +80,6 @@ func TestBuildDIDKeyByKMSKeyType(t *testing.T) {
 			name:     "test ED25519 key",
 			keyBytes: ed25519Key,
 			keyType:  kmsapi.ED25519Type,
-		},
-		{
-			name:     "test BLS12381G2 key",
-			keyBytes: bbsKey,
-			keyType:  kmsapi.BLS12381G2Type,
 		},
 		{
 			name:     "test ECDSAP256TypeIEEEP1363 key",
